@@ -29,18 +29,25 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Optional: a stable signing key so new versions install over old ones.
-      # Add repository secrets IG_KEYSTORE_BASE64, IG_KEYSTORE_PASSWORD, IG_KEY_ALIAS, IG_KEY_PASSWORD.
-      - name: Load signing key (if configured)
+      # Stable signing key so new versions install over old ones (required once ImageGuard is
+      # locked, because a locked app can't be uninstalled). Derived from the repository secret
+      # IG_SIGNING_SEED; without it, builds use a throwaway key.
+      - name: Create signing key (if configured)
         env:
-          IG_KEYSTORE_BASE64: ${{ secrets.IG_KEYSTORE_BASE64 }}
+          IG_SIGNING_SEED: ${{ secrets.IG_SIGNING_SEED }}
         run: |
-          if [ -n "$IG_KEYSTORE_BASE64" ]; then
-            echo "$IG_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "IG_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "Using release signing key from secrets."
+          if [ -n "$IG_SIGNING_SEED" ]; then
+            python3 -m venv "$RUNNER_TEMP/keyenv"
+            "$RUNNER_TEMP/keyenv/bin/pip" install -q "cryptography>=44"
+            "$RUNNER_TEMP/keyenv/bin/python" tools/make_keystore.py "$RUNNER_TEMP/release.p12" imageguard
+            {
+              echo "IG_KEYSTORE_FILE=$RUNNER_TEMP/release.p12"
+              echo "IG_KEYSTORE_PASSWORD=imageguard"
+              echo "IG_KEY_ALIAS=imageguard"
+              echo "IG_KEY_PASSWORD=imageguard"
+            } >> "$GITHUB_ENV"
           else
-            echo "No signing secrets set; APK will be signed with a temporary key."
+            echo "::warning::IG_SIGNING_SEED is not set; this APK uses a throwaway signing key."
           fi
 
       # Adult + ads + malware domains (StevenBlack hosts, MIT licence), bundled fresh into each build.
@@ -56,10 +63,6 @@ jobs:
           [ "$count" -gt 50000 ] || { echo "Blocklist looks wrong"; exit 1; }
 
       - name: Build APK
-        env:
-          IG_KEYSTORE_PASSWORD: ${{ secrets.IG_KEYSTORE_PASSWORD }}
-          IG_KEY_ALIAS: ${{ secrets.IG_KEY_ALIAS }}
-          IG_KEY_PASSWORD: ${{ secrets.IG_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testReleaseUnitTest assembleRelease
@@ -70,7 +73,10 @@ jobs:
           name: ImageGuard-apk
           path: ImageGuard/ImageGuard-*.apk
 
+      # Only builds signed with the permanent key are published: a throwaway-key build can't be
+      # installed over a locked ImageGuard.
       - name: Publish release
+        if: env.IG_KEYSTORE_FILE != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: imageguard-v1.0.${{ github.run_number }}

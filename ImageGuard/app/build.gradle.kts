@@ -22,6 +22,7 @@ android {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
+                storeType = "pkcs12"
                 storePassword = System.getenv("IG_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("IG_KEY_ALIAS")
                 keyPassword = System.getenv("IG_KEY_PASSWORD")

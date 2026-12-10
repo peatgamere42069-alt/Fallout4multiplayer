@@ -53,12 +53,27 @@ class Store private constructor(private val context: Context) {
         set(v) = prefs.edit().putFloat("threshold", v).apply()
 
     var autoProtect: Boolean
-        get() = prefs.getBoolean("auto_protect", false)
+        get() = locked || prefs.getBoolean("auto_protect", false)
         set(v) = prefs.edit().putBoolean("auto_protect", v).apply()
 
     var webFilter: Boolean
-        get() = prefs.getBoolean("web_filter", false)
+        get() = locked || prefs.getBoolean("web_filter", false)
         set(v) = prefs.edit().putBoolean("web_filter", v).apply()
+
+    // ---- lock ----
+
+    var locked: Boolean
+        get() = prefs.getBoolean("locked", false)
+        set(v) = prefs.edit().putBoolean("locked", v).commit().let { }
+
+    /** The hidden unlock code. Never shown until the waiting period has passed. */
+    var unlockCode: String?
+        get() = prefs.getString("unlock_code", null)
+        set(v) = prefs.edit().putString("unlock_code", v).commit().let { }
+
+    var unlockRequestedAt: Long
+        get() = prefs.getLong("unlock_requested_at", 0L)
+        set(v) = prefs.edit().putLong("unlock_requested_at", v).commit().let { }
 
     var lastFullScan: Long
         get() = prefs.getLong("last_full_scan", 0L)

@@ -89,6 +89,9 @@ class WebFilterService : VpnService() {
             return
         }
         tun = fd
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            isAlwaysOnLockdown = isAlwaysOn && isLockdownEnabled
+        }
 
         val input = FileInputStream(fd.fileDescriptor)
         val output = FileOutputStream(fd.fileDescriptor)
@@ -178,8 +181,10 @@ class WebFilterService : VpnService() {
 
     override fun onRevoke() {
         // The user switched the VPN off in Settings, or another VPN app took over.
-        Store.get(this).webFilter = false
+        val store = Store.get(this)
+        store.webFilter = false // ignored while locked: Store keeps it on
         shutdown()
+        if (store.locked) Lock.notifyTampered(this, R.string.tamper_vpn)
         super.onRevoke()
     }
 
@@ -213,6 +218,10 @@ class WebFilterService : VpnService() {
         private val safeCache = ConcurrentHashMap<String, Pair<Long, List<ByteArray>>>()
 
         @Volatile var isRunning = false
+            private set
+
+        /** Android 10+: whether Always-on VPN with "Block connections without VPN" is set for us. */
+        @Volatile var isAlwaysOnLockdown = false
             private set
 
         @Volatile private var cachedRules: FilterRules? = null

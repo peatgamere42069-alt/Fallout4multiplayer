@@ -127,6 +127,9 @@ class QuarantineActivity : AppCompatActivity() {
                 DateUtils.getRelativeTimeSpanString(item.quarantinedAt),
                 item.originalPath?.let { File(it).parent } ?: getString(R.string.unknown)
             )
+            val locked = store.locked
+            holder.btnView.visibility = if (locked) View.GONE else View.VISIBLE
+            holder.btnRestore.visibility = if (locked) View.GONE else View.VISIBLE
             holder.btnView.setOnClickListener { view(item) }
             holder.btnRestore.setOnClickListener { restore(item) }
             holder.btnDelete.setOnClickListener {

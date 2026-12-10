@@ -41,6 +41,26 @@ web searches, websites and ads. Photos are checked on the phone and are never up
    - in Chrome: Settings → Privacy and security → **Use secure DNS** → off;
    - in phone Settings → Connections → More connection settings → **Private DNS** → Off or Automatic.
 
+## Lock
+
+**Lock now** (top of the main screen) makes protection hard to switch off:
+
+- Auto-protect and the web filter can't be turned off, and sensitivity can only be made stricter.
+- ImageGuard can't be uninstalled (it uses Android's device-admin feature only for this).
+- Removed images can't be viewed or restored.
+- If the web filter or uninstall protection is switched off in Android's Settings, ImageGuard
+  turns the filter straight back on where it can, and otherwise shows a persistent alert and asks
+  for it to be re-enabled every time the app is opened.
+
+Unlocking needs a random code that is never shown. **Unlock… → Request code** starts a 7-day wait,
+measured with internet time so changing the phone's clock doesn't help, after which the code
+appears in the app. The request can be cancelled at any time. Updates to newer versions still
+install while locked.
+
+What it can't stop: a factory reset, booting into Safe Mode, or deliberately working through
+several Android settings screens (turning off Always-on VPN or device admin). It is designed to
+add enough friction to get past a moment of temptation, not to be unbreakable.
+
 ## Limits
 
 - The photo scanner checks **image files** saved on the phone, not videos.
@@ -58,15 +78,14 @@ tests, and publishes the APK as a release. To build locally: install the Android
 list from the workflow's *Download web blocklist* step as `app/src/main/assets/blocklist.txt`
 (optional; without it only AdGuard's filtering applies), and run `./gradlew assembleRelease`.
 
-### Stable signing key (optional)
+### Permanent signing key (required for releases)
 
-Without one, each build is signed with a throwaway key, so updating means uninstalling the old
-version first (which empties the quarantine). To sign every build with the same key, create one with
-
-    keytool -genkeypair -v -keystore release.jks -alias imageguard -keyalg RSA -keysize 2048 -validity 10000
-
-and add these repository secrets: `IG_KEYSTORE_BASE64` (output of `base64 -w0 release.jks`),
-`IG_KEYSTORE_PASSWORD`, `IG_KEY_ALIAS`, `IG_KEY_PASSWORD`. Never commit the keystore.
+Android only installs an update over an existing app when both are signed with the same key,
+and a locked ImageGuard can't be uninstalled, so every release must use the same key. CI derives
+it from one repository secret: in GitHub open **Settings → Secrets and variables → Actions →
+New repository secret**, name it `IG_SIGNING_SEED`, and paste a long random phrase (at least
+16 characters). Keep a private copy: a different phrase means a different key. Builds without the
+secret still compile and run the tests, but are not published as releases.
 
 ## Credits
 

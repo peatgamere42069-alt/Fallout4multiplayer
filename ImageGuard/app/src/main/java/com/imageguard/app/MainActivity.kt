@@ -12,6 +12,8 @@ import android.provider.Settings
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,10 +22,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.slider.Slider
 import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
@@ -45,6 +50,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webStatus: TextView
     private lateinit var btnAlwaysOn: Button
     private var updatingUi = false
+    private lateinit var lockStatus: TextView
+    private lateinit var lockBody: TextView
+    private lateinit var lockChecklist: TextView
+    private lateinit var btnAdmin: Button
+    private lateinit var btnLock: Button
+    private lateinit var btnUnlock: Button
+    private var autoPrompted = false
+
+    private val adminRequest =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
 
     private val vpnRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -86,6 +101,11 @@ class MainActivity : AppCompatActivity() {
 
         switchWeb.setOnCheckedChangeListener { button, checked ->
             if (updatingUi) return@setOnCheckedChangeListener // ignore refresh() updates
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
             if (checked) {
                 val consent = VpnService.prepare(this)
                 if (consent != null) {
@@ -120,6 +140,12 @@ class MainActivity : AppCompatActivity() {
 
         switchAuto.isChecked = store.autoProtect
         switchAuto.setOnCheckedChangeListener { button, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
             if (checked && !Permissions.hasStorage(this)) {
                 button.isChecked = false
                 Toast.makeText(this, R.string.need_storage, Toast.LENGTH_SHORT).show()
@@ -134,13 +160,28 @@ class MainActivity : AppCompatActivity() {
             refresh()
         }
 
-        slider.value = (store.threshold * 100).roundToInt().coerceIn(30, 90)
-            .let { it - it % 5 }.toFloat()
+        slider.value = snapToSlider(store.threshold)
         updateThresholdLabel(slider.value)
-        slider.addOnChangeListener { _, value, _ ->
-            store.threshold = value / 100f
+        slider.addOnChangeListener { s, value, fromUser ->
+            val allowed = UnlockPolicy.allowedThreshold(store.locked, store.threshold, value / 100f)
+            if (allowed != value / 100f) {
+                if (fromUser) Toast.makeText(this, R.string.locked_threshold, Toast.LENGTH_SHORT).show()
+                s.value = snapToSlider(allowed)
+                return@addOnChangeListener
+            }
+            store.threshold = allowed
             updateThresholdLabel(value)
         }
+
+        lockStatus = findViewById(R.id.lockStatus)
+        lockBody = findViewById(R.id.lockBody)
+        lockChecklist = findViewById(R.id.lockChecklist)
+        btnAdmin = findViewById(R.id.btnAdmin)
+        btnLock = findViewById(R.id.btnLock)
+        btnUnlock = findViewById(R.id.btnUnlock)
+        btnAdmin.setOnClickListener { adminRequest.launch(Lock.adminRequestIntent(this)) }
+        btnLock.setOnClickListener { confirmLock() }
+        btnUnlock.setOnClickListener { showUnlockDialog() }
 
         btnScan.setOnClickListener {
             if (ScanState.progress.value.running) {
@@ -170,6 +211,15 @@ class MainActivity : AppCompatActivity() {
         if (store.webFilter && !WebFilterService.isRunning && VpnService.prepare(this) == null) {
             WebFilterService.start(this)
         }
+        // While locked, ask (once per visit) to restore anything that was switched off.
+        if (store.locked && !autoPrompted) {
+            autoPrompted = true
+            val consent = VpnService.prepare(this)
+            when {
+                consent != null -> vpnRequest.launch(consent)
+                !Lock.isAdminActive(this) -> adminRequest.launch(Lock.adminRequestIntent(this))
+            }
+        }
     }
 
     private fun refresh() {
@@ -193,7 +243,9 @@ class MainActivity : AppCompatActivity() {
         val webOn = store.webFilter
         updatingUi = true
         switchWeb.isChecked = webOn
+        switchAuto.isChecked = store.autoProtect
         updatingUi = false
+        renderLock(storage)
         webStatus.setText(if (webOn) R.string.web_on else R.string.web_off)
         btnAlwaysOn.visibility = if (webOn) View.VISIBLE else View.GONE
         renderScan(ScanState.progress.value)
@@ -220,6 +272,125 @@ class MainActivity : AppCompatActivity() {
             if (::btnQuarantine.isInitialized) {
                 btnQuarantine.text = getString(R.string.btn_quarantine, store.quarantined().size)
             }
+        }
+    }
+
+    private fun snapToSlider(threshold: Float): Float =
+        (threshold * 100).roundToInt().coerceIn(30, 90).let { it - it % 5 }.toFloat()
+
+    private fun lockedToast() =
+        Toast.makeText(this, R.string.locked_toast, Toast.LENGTH_LONG).show()
+
+    private fun renderLock(storage: Boolean) {
+        val locked = store.locked
+        val admin = Lock.isAdminActive(this)
+        lockStatus.setText(if (locked) R.string.lock_on else R.string.lock_off)
+        lockBody.setText(if (locked) R.string.lock_body_on else R.string.lock_body_off)
+        val lines = mutableListOf(
+            getString(if (admin) R.string.lock_check_admin_on else R.string.lock_check_admin_off),
+            getString(
+                if (WebFilterService.isRunning) R.string.lock_check_vpn_on else R.string.lock_check_vpn_off
+            ),
+            getString(
+                if (WebFilterService.isAlwaysOnLockdown) R.string.lock_check_always_on
+                else R.string.lock_check_always_on_off
+            ),
+        )
+        if (!storage) lines += getString(R.string.lock_check_storage_off)
+        lockChecklist.text = lines.joinToString("\n")
+        btnAdmin.visibility = if (admin) View.GONE else View.VISIBLE
+        btnLock.visibility = if (locked) View.GONE else View.VISIBLE
+        btnUnlock.visibility = if (locked) View.VISIBLE else View.GONE
+    }
+
+    private fun confirmLock() {
+        if (!Permissions.hasStorage(this)) {
+            Toast.makeText(this, R.string.lock_need_storage, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!Lock.isAdminActive(this)) {
+            Toast.makeText(this, R.string.lock_need_admin, Toast.LENGTH_LONG).show()
+            adminRequest.launch(Lock.adminRequestIntent(this))
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.lock_confirm_title)
+            .setMessage(R.string.lock_confirm_body)
+            .setPositiveButton(R.string.lock_confirm_yes) { _, _ ->
+                Lock.lock(this)
+                GuardService.start(this)
+                val consent = VpnService.prepare(this)
+                if (consent != null) vpnRequest.launch(consent) else WebFilterService.start(this)
+                refresh()
+                btnLock.postDelayed({ refresh() }, 800)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showUnlockDialog() {
+        Toast.makeText(this, R.string.unlock_checking, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val status = Lock.codeStatus(this@MainActivity)
+            val message = when (status) {
+                Lock.CodeStatus.NotRequested -> getString(R.string.unlock_not_requested)
+                is Lock.CodeStatus.Waiting -> getString(
+                    R.string.unlock_waiting,
+                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                        .format(Date(status.revealAt))
+                )
+                is Lock.CodeStatus.Available -> getString(R.string.unlock_available, status.code)
+                Lock.CodeStatus.Offline -> getString(R.string.unlock_offline)
+            }
+            val input = EditText(this@MainActivity).apply {
+                setHint(R.string.unlock_hint)
+                isSingleLine = true
+            }
+            val box = LinearLayout(this@MainActivity).apply {
+                val pad = (20 * resources.displayMetrics.density).toInt()
+                setPadding(pad, 0, pad, 0)
+                addView(input, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ))
+            }
+            val builder = MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle(R.string.unlock_title)
+                .setMessage(message)
+                .setView(box)
+                .setPositiveButton(R.string.btn_do_unlock) { _, _ ->
+                    if (Lock.tryUnlock(this@MainActivity, input.text.toString())) {
+                        Toast.makeText(this@MainActivity, R.string.unlock_done, Toast.LENGTH_LONG).show()
+                        Lock.clearTamper(this@MainActivity, R.string.tamper_vpn)
+                        Lock.clearTamper(this@MainActivity, R.string.tamper_admin)
+                    } else {
+                        Toast.makeText(this@MainActivity, R.string.unlock_wrong, Toast.LENGTH_LONG).show()
+                    }
+                    refresh()
+                }
+                .setNegativeButton(R.string.close, null)
+            when (status) {
+                Lock.CodeStatus.NotRequested, Lock.CodeStatus.Offline ->
+                    builder.setNeutralButton(R.string.btn_request_code) { _, _ -> requestCode() }
+                is Lock.CodeStatus.Waiting, is Lock.CodeStatus.Available ->
+                    builder.setNeutralButton(R.string.btn_cancel_request) { _, _ ->
+                        Lock.cancelRequest(this@MainActivity)
+                        Toast.makeText(
+                            this@MainActivity, R.string.unlock_request_cancelled, Toast.LENGTH_SHORT
+                        ).show()
+                    }
+            }
+            builder.show()
+        }
+    }
+
+    private fun requestCode() {
+        lifecycleScope.launch {
+            val ok = Lock.requestCode(this@MainActivity) != null
+            Toast.makeText(
+                this@MainActivity,
+                if (ok) R.string.unlock_requested else R.string.unlock_offline,
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 

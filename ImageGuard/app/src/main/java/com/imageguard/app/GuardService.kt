@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.net.VpnService
 import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -68,6 +69,34 @@ class GuardService : Service() {
         scanner = Scanner(this)
         store = Store.get(this)
         createChannels(this)
+        startWatchdog()
+    }
+
+    /** While locked, keep the web filter and uninstall protection on, or alert if switched off. */
+    private fun startWatchdog() {
+        scope.launch(Dispatchers.Default) {
+            while (isActive) {
+                if (store.locked) {
+                    val ctx = this@GuardService
+                    if (!WebFilterService.isRunning) {
+                        if (VpnService.prepare(ctx) == null) {
+                            try {
+                                WebFilterService.start(ctx)
+                                Lock.clearTamper(ctx, R.string.tamper_vpn)
+                            } catch (e: Exception) {
+                                Lock.notifyTampered(ctx, R.string.tamper_vpn)
+                            }
+                        } else {
+                            Lock.notifyTampered(ctx, R.string.tamper_vpn)
+                        }
+                    } else {
+                        Lock.clearTamper(ctx, R.string.tamper_vpn)
+                    }
+                    if (!Lock.isAdminActive(ctx)) Lock.notifyTampered(ctx, R.string.tamper_admin)
+                }
+                delay(30_000)
+            }
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -220,7 +249,7 @@ class GuardService : Service() {
         const val ACTION_CANCEL_SCAN = "com.imageguard.app.CANCEL_SCAN"
         const val ACTION_STOP = "com.imageguard.app.STOP"
         private const val CHANNEL_STATUS = "status"
-        private const val CHANNEL_ALERTS = "alerts"
+        const val CHANNEL_ALERTS = "alerts"
         private const val NOTIF_STATUS = 1
         private const val NOTIF_ALERT_BASE = 1000
         private const val RECENT_WINDOW_SECONDS = 2L * 24 * 60 * 60
