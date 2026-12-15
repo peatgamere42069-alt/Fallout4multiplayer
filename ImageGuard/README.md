@@ -18,6 +18,9 @@ web searches, websites and ads. Photos are checked on the phone and are never up
     skip the family DNS and go to Cloudflare 1.1.1.1);
   - blocks ~150,000 adult, advertising, tracker and malware domains (StevenBlack hosts list);
   - looks up every other site through **AdGuard Family DNS**, a second filter for adult sites and ads;
+  - optionally blocks **Steam Community images** (Community Hub artwork, screenshots, Workshop and
+    guide images, and images shared in Steam chat) while the store, login, Steam Guard and chat
+    keep working;
   - blocks common ways apps get around it (Firefox/Chrome encrypted DNS, hard-coded DNS servers).
 
   It runs as a local VPN that only handles DNS (website-name lookups). Your other traffic is not

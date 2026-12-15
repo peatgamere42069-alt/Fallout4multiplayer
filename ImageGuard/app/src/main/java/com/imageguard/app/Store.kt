@@ -60,6 +60,10 @@ class Store private constructor(private val context: Context) {
         get() = locked || prefs.getBoolean("web_filter", false)
         set(v) = prefs.edit().putBoolean("web_filter", v).apply()
 
+    var blockSteamCommunity: Boolean
+        get() = prefs.getBoolean("block_steam_community", false)
+        set(v) = prefs.edit().putBoolean("block_steam_community", v).apply()
+
     // ---- lock ----
 
     var locked: Boolean

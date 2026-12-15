@@ -77,6 +77,25 @@ class DnsFilterTest {
         )
     }
 
+    @Test fun blocksSteamCommunityImagesOnlyWhenEnabled() {
+        val ugc = listOf(
+            "images.steamusercontent.com", "steamuserimages-a.akamaihd.net",
+            "steamusercontent-a.akamaihd.net", "ugc.steamusercontent.com",
+        )
+        for (host in ugc) {
+            assertEquals(host, FilterRules.Decision.Block, rules.decide(host, blockSteamCommunity = true))
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockSteamCommunity = false))
+        }
+        val keep = listOf(
+            "steamcommunity.com", "store.steampowered.com", "api.steampowered.com",
+            "login.steampowered.com", "avatars.steamstatic.com", "cdn.akamai.steamstatic.com",
+            "notsteamusercontent.com", "akamaihd.net",
+        )
+        for (host in keep) {
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockSteamCommunity = true))
+        }
+    }
+
     @Test fun leavesYouTubeUnrestricted() {
         for (host in listOf("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.com")) {
             assertEquals(host, FilterRules.Decision.ForwardUnfiltered, rules.decide(host))

@@ -12,13 +12,17 @@ class FilterRules(private val blocked: Set<String>) {
         object ForwardUnfiltered : Decision()
     }
 
-    fun decide(rawName: String): Decision {
+    fun decide(rawName: String, blockSteamCommunity: Boolean = false): Decision {
         val name = rawName.lowercase().trimEnd('.')
         safeSearchHost(name)?.let { return Decision.SafeSearch(it) }
         if (isBlocked(name)) return Decision.Block
+        if (blockSteamCommunity && matchesSuffix(name, STEAM_USER_CONTENT)) return Decision.Block
         if (name in YOUTUBE) return Decision.ForwardUnfiltered
         return Decision.Forward
     }
+
+    private fun matchesSuffix(name: String, set: Set<String>): Boolean =
+        set.any { name == it || name.endsWith(".$it") }
 
     /** True if the name or any parent domain is on a blocklist. */
     fun isBlocked(name: String): Boolean {
@@ -43,6 +47,17 @@ class FilterRules(private val blocked: Set<String>) {
         private val YOUTUBE = setOf(
             "www.youtube.com", "m.youtube.com", "youtube.com",
             "youtubei.googleapis.com", "youtube.googleapis.com", "www.youtube-nocookie.com",
+        )
+
+        /**
+         * Servers for user-uploaded Steam content: Community Hub artwork, screenshots, Workshop
+         * and guide images, and images shared in chat. The store, login, Steam Guard and chat
+         * itself use other servers and keep working.
+         */
+        val STEAM_USER_CONTENT = setOf(
+            "steamusercontent.com", // images.steamusercontent.com and other UGC hosts
+            "steamuserimages-a.akamaihd.net",
+            "steamusercontent-a.akamaihd.net",
         )
 
         const val GOOGLE_SAFE = "forcesafesearch.google.com"

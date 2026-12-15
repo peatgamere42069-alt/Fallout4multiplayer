@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchWeb: MaterialSwitch
     private lateinit var webStatus: TextView
     private lateinit var btnAlwaysOn: Button
+    private lateinit var switchSteam: MaterialSwitch
     private var updatingUi = false
     private lateinit var lockStatus: TextView
     private lateinit var lockBody: TextView
@@ -98,6 +99,16 @@ class MainActivity : AppCompatActivity() {
         switchWeb = findViewById(R.id.switchWeb)
         webStatus = findViewById(R.id.webStatus)
         btnAlwaysOn = findViewById(R.id.btnAlwaysOn)
+        switchSteam = findViewById(R.id.switchSteam)
+        switchSteam.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.blockSteamCommunity = checked
+        }
 
         switchWeb.setOnCheckedChangeListener { button, checked ->
             if (updatingUi) return@setOnCheckedChangeListener // ignore refresh() updates
@@ -244,6 +255,7 @@ class MainActivity : AppCompatActivity() {
         updatingUi = true
         switchWeb.isChecked = webOn
         switchAuto.isChecked = store.autoProtect
+        switchSteam.isChecked = store.blockSteamCommunity
         updatingUi = false
         renderLock(storage)
         webStatus.setText(if (webOn) R.string.web_on else R.string.web_off)

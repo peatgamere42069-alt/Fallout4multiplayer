@@ -66,6 +66,8 @@
     <string name="btn_always_on">Make it always-on (recommended)</string>
     <string name="always_on_hint">Tap the ⚙️ next to ImageGuard, then turn on \"Always-on VPN\" and \"Block connections without VPN\".</string>
     <string name="web_filter_tips">For it to work everywhere: in Chrome go to Settings → Privacy and security → Use secure DNS and turn it OFF; in phone Settings → Connections → More connection settings, set Private DNS to Off or Automatic. Only one VPN can run at a time.</string>
+    <string name="steam_filter">Block Steam Community images</string>
+    <string name="steam_filter_body">Hides user-uploaded images in Steam\'s Community Hubs (artwork, screenshots, Workshop and guide images), plus images shared in Steam chat. The store, login, Steam Guard and chat keep working. Needs the web filter on. After changing this, close and reopen Steam. For the Steam store, also set Steam\'s own Content Preferences (store.steampowered.com/account/preferences) to hide adult content.</string>
     <string name="vpn_session">ImageGuard web filter</string>
     <string name="vpn_denied">The web filter needs VPN permission to work.</string>
 

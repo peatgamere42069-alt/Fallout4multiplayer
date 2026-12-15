@@ -200,6 +200,19 @@
                     android:text="@string/web_filter_body"
                     android:textAppearance="?attr/textAppearanceBodySmall" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchSteam"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/steam_filter" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/steam_filter_body"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+
                 <TextView
                     android:id="@+id/webStatus"
                     android:layout_width="match_parent"
