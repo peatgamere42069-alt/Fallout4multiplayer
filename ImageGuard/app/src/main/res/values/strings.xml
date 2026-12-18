@@ -68,6 +68,18 @@
     <string name="web_filter_tips">For it to work everywhere: in Chrome go to Settings → Privacy and security → Use secure DNS and turn it OFF; in phone Settings → Connections → More connection settings, set Private DNS to Off or Automatic. Only one VPN can run at a time.</string>
     <string name="steam_filter">Block Steam Community images</string>
     <string name="steam_filter_body">Hides user-uploaded images in Steam\'s Community Hubs (artwork, screenshots, Workshop and guide images), plus images shared in Steam chat. The store, login, Steam Guard and chat keep working. Needs the web filter on. After changing this, close and reopen Steam. For the Steam store, also set Steam\'s own Content Preferences (store.steampowered.com/account/preferences) to hide adult content.</string>
+    <string name="only_chrome">Only allow Google Chrome</string>
+    <string name="only_chrome_body">Any other browser (Samsung Internet, Opera, Opera GX, Firefox, Brave, Edge, Tor, DuckDuckGo and others, including ones downloaded later) is covered by a blocking screen as soon as it opens. Set Chrome as your default browser so links open in it. Needs Usage access and Display over other apps.</string>
+    <string name="btn_usage_access">Allow usage access</string>
+    <string name="btn_overlay">Allow display over other apps</string>
+    <string name="usage_access_hint">Find ImageGuard in the list and switch on usage access.</string>
+    <string name="browsers_none">No other browsers installed.</string>
+    <string name="browsers_blocked">Blocked: %1$s</string>
+    <string name="only_chrome_needs_permissions">Allow usage access and display over other apps first.</string>
+    <string name="blocked_message">%1$s is blocked by ImageGuard.\n\nUse Google Chrome instead.</string>
+    <string name="blocked_open_chrome">Open Chrome</string>
+    <string name="blocked_uninstall">Uninstall or disable it</string>
+    <string name="tamper_browser_permission">ImageGuard can\'t block other browsers: usage access or display over other apps was turned off. Tap to fix.</string>
     <string name="vpn_session">ImageGuard web filter</string>
     <string name="vpn_denied">The web filter needs VPN permission to work.</string>
 

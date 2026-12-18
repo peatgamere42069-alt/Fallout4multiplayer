@@ -96,6 +96,24 @@ class DnsFilterTest {
         }
     }
 
+    @Test fun blocksSearchEnginesWithoutForcedSafeSearch() {
+        for (host in listOf(
+            "search.brave.com", "yandex.com", "www.yandex.ru", "search.yahoo.com",
+            "uk.search.yahoo.com", "images.search.yahoo.com", "www.startpage.com", "www.ecosia.org",
+            "www.qwant.com", "www.bing.com.evil.example.startpage.com", "html.duckduckgo.com",
+        )) {
+            assertEquals(host, FilterRules.Decision.Block, rules.decide(host))
+        }
+        // Still allowed: the SafeSearch-locked engines and unrelated sites sharing a parent domain.
+        assertEquals(
+            FilterRules.Decision.SafeSearch(FilterRules.GOOGLE_SAFE), rules.decide("www.google.com")
+        )
+        assertEquals(FilterRules.Decision.SafeSearch(FilterRules.BING_SAFE), rules.decide("www.bing.com"))
+        for (host in listOf("brave.com", "mail.yahoo.com", "www.yahoo.com", "baidu-cdn.example")) {
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host))
+        }
+    }
+
     @Test fun leavesYouTubeUnrestricted() {
         for (host in listOf("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.com")) {
             assertEquals(host, FilterRules.Decision.ForwardUnfiltered, rules.decide(host))

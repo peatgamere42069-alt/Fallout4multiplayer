@@ -64,6 +64,11 @@ class Store private constructor(private val context: Context) {
         get() = prefs.getBoolean("block_steam_community", false)
         set(v) = prefs.edit().putBoolean("block_steam_community", v).apply()
 
+    /** "Only allow Chrome": cover any other browser when it is opened. */
+    var onlyChrome: Boolean
+        get() = prefs.getBoolean("only_chrome", false)
+        set(v) = prefs.edit().putBoolean("only_chrome", v).apply()
+
     // ---- lock ----
 
     var locked: Boolean

@@ -44,6 +44,19 @@ web searches, websites and ads. Photos are checked on the phone and are never up
    - in Chrome: Settings → Privacy and security → **Use secure DNS** → off;
    - in phone Settings → Connections → More connection settings → **Private DNS** → Off or Automatic.
 
+## Only allow Google Chrome
+
+With **Only allow Google Chrome** on, opening any other browser (Samsung Internet, Opera, Opera GX,
+Firefox, Brave, Edge, Tor, DuckDuckGo and others, including ones downloaded later) sends you to the
+home screen and shows a "blocked" screen with buttons to open Chrome or uninstall the other browser.
+It needs **Usage access** (to see which app is on screen) and **Display over other apps** (to
+cover it). Android doesn't let an app stop other apps being downloaded, but downloaded browsers
+can't be used. Set Chrome as the default browser so links open there.
+
+Search engines that can't be forced into SafeSearch (Brave Search, Yandex, Yahoo, Startpage,
+Ecosia, Qwant, Kagi and others) are blocked by the web filter in every browser, so Chrome searches
+go through Google, Bing or DuckDuckGo with SafeSearch locked on.
+
 ## Lock
 
 **Lock now** (top of the main screen) makes protection hard to switch off:

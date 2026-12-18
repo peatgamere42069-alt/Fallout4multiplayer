@@ -28,7 +28,7 @@ class FilterRules(private val blocked: Set<String>) {
     fun isBlocked(name: String): Boolean {
         var n = name
         while (true) {
-            if (n in ALWAYS_BLOCKED || n in blocked) return true
+            if (n in ALWAYS_BLOCKED || n in OTHER_SEARCH_ENGINES || n in blocked) return true
             val dot = n.indexOf('.')
             if (dot < 0 || dot == n.length - 1) return false
             n = n.substring(dot + 1)
@@ -77,6 +77,21 @@ class FilterRules(private val blocked: Set<String>) {
             "doh.opendns.com", "dns.nextdns.io", "doh.cleanbrowsing.org", "dns.adguard.com",
             "dns.adguard-dns.com", "doh.dns.sb", "dns.mullvad.net", "doh.mullvad.net",
             "dns.controld.com", "freedns.controld.com",
+        )
+
+        /**
+         * Search engines whose SafeSearch can't be forced at the network level. Blocking them
+         * (and their sub-domains) leaves Google, Bing and DuckDuckGo, which are locked to SafeSearch.
+         */
+        val OTHER_SEARCH_ENGINES = setOf(
+            "search.brave.com", "yandex.com", "yandex.ru", "yandex.net", "ya.ru",
+            "search.yahoo.com", "search.yahoo.co.jp", "startpage.com", "ecosia.org",
+            "qwant.com", "mojeek.com", "presearch.com", "presearch.org", "search.aol.com",
+            "ask.com", "kagi.com", "you.com", "metager.org", "metager.de", "dogpile.com",
+            "webcrawler.com", "info.com", "yep.com", "search.seznam.cz", "search.naver.com",
+            "www.baidu.com", "m.baidu.com", "image.baidu.com", "leta.mullvad.net",
+            "search.marginalia.nu", "search.lycos.com", "gibiru.com", "searx.be",
+            "html.duckduckgo.com", "lite.duckduckgo.com",
         )
 
         fun safeSearchHost(name: String): String? = when {

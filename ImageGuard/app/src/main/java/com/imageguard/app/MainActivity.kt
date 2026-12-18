@@ -50,6 +50,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webStatus: TextView
     private lateinit var btnAlwaysOn: Button
     private lateinit var switchSteam: MaterialSwitch
+    private lateinit var switchOnlyChrome: MaterialSwitch
+    private lateinit var btnUsageAccess: Button
+    private lateinit var btnOverlay: Button
+    private lateinit var browserList: TextView
     private var updatingUi = false
     private lateinit var lockStatus: TextView
     private lateinit var lockBody: TextView
@@ -100,6 +104,41 @@ class MainActivity : AppCompatActivity() {
         webStatus = findViewById(R.id.webStatus)
         btnAlwaysOn = findViewById(R.id.btnAlwaysOn)
         switchSteam = findViewById(R.id.switchSteam)
+        switchOnlyChrome = findViewById(R.id.switchOnlyChrome)
+        btnUsageAccess = findViewById(R.id.btnUsageAccess)
+        btnOverlay = findViewById(R.id.btnOverlay)
+        browserList = findViewById(R.id.browserList)
+        switchOnlyChrome.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            if (checked && !AppBlocker.hasPermissions(this)) {
+                Toast.makeText(this, R.string.only_chrome_needs_permissions, Toast.LENGTH_LONG).show()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.onlyChrome = checked
+            GuardService.start(this) // starts the blocker, or lets the service stop if unneeded
+            refresh()
+        }
+        btnUsageAccess.setOnClickListener {
+            Toast.makeText(this, R.string.usage_access_hint, Toast.LENGTH_LONG).show()
+            try {
+                startActivity(AppBlocker.usageAccessIntent(this))
+            } catch (e: ActivityNotFoundException) {
+                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            }
+        }
+        btnOverlay.setOnClickListener {
+            try {
+                startActivity(AppBlocker.overlayIntent(this))
+            } catch (e: ActivityNotFoundException) {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+            }
+        }
         switchSteam.setOnCheckedChangeListener { _, checked ->
             if (updatingUi) return@setOnCheckedChangeListener
             if (!checked && store.locked) {
@@ -218,7 +257,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         refresh()
         // Make sure protection is running whenever the app is opened (e.g. after Samsung killed it).
-        if (store.autoProtect && Permissions.hasStorage(this)) GuardService.start(this)
+        if ((store.autoProtect && Permissions.hasStorage(this)) || store.onlyChrome) GuardService.start(this)
         if (store.webFilter && !WebFilterService.isRunning && VpnService.prepare(this) == null) {
             WebFilterService.start(this)
         }
@@ -229,6 +268,10 @@ class MainActivity : AppCompatActivity() {
             when {
                 consent != null -> vpnRequest.launch(consent)
                 !Lock.isAdminActive(this) -> adminRequest.launch(Lock.adminRequestIntent(this))
+                store.onlyChrome && !AppBlocker.hasUsageAccess(this) ->
+                    startActivity(AppBlocker.usageAccessIntent(this))
+                store.onlyChrome && !AppBlocker.canShowOverApps(this) ->
+                    startActivity(AppBlocker.overlayIntent(this))
             }
         }
     }
@@ -256,7 +299,14 @@ class MainActivity : AppCompatActivity() {
         switchWeb.isChecked = webOn
         switchAuto.isChecked = store.autoProtect
         switchSteam.isChecked = store.blockSteamCommunity
+        switchOnlyChrome.isChecked = store.onlyChrome
         updatingUi = false
+        btnUsageAccess.visibility = if (AppBlocker.hasUsageAccess(this)) View.GONE else View.VISIBLE
+        btnOverlay.visibility = if (AppBlocker.canShowOverApps(this)) View.GONE else View.VISIBLE
+        AppBlocker.forgetBrowsers()
+        val blocked = AppBlocker.blockedBrowsers(this).map { AppBlocker.label(this, it) }
+        browserList.text = if (blocked.isEmpty()) getString(R.string.browsers_none)
+        else getString(R.string.browsers_blocked, blocked.joinToString(", "))
         renderLock(storage)
         webStatus.setText(if (webOn) R.string.web_on else R.string.web_off)
         btnAlwaysOn.visibility = if (webOn) View.VISIBLE else View.GONE
