@@ -21,6 +21,18 @@ class BrowserPolicyTest {
         assertTrue(BrowserPolicy.isBlocked("org.torproject.torbrowser", emptySet(), own))
     }
 
+    @Test fun redditAppsBlockedOnlyWhenEnabled() {
+        for (p in listOf("com.reddit.frontpage", "ml.docilealligator.infinityforreddit", "org.quantumbadger.redreader")) {
+            assertTrue(p, BrowserPolicy.blockReason(p, detected, own, onlyChrome = false, blockReddit = true)
+                == BrowserPolicy.Reason.REDDIT)
+            assertTrue(p, BrowserPolicy.blockReason(p, detected, own, onlyChrome = true, blockReddit = false) == null)
+        }
+        // Reddit blocking alone doesn't block other browsers, and Chrome-only alone doesn't block Reddit.
+        assertTrue(BrowserPolicy.blockReason("com.opera.gx", detected, own, onlyChrome = false, blockReddit = true) == null)
+        assertTrue(BrowserPolicy.blockReason("com.opera.gx", detected, own, onlyChrome = true, blockReddit = false)
+            == BrowserPolicy.Reason.OTHER_BROWSER)
+    }
+
     @Test fun ordinaryAppsAndImageGuardAreNotBlocked() {
         assertFalse(BrowserPolicy.isBlocked("com.valvesoftware.android.steam.community", detected, own))
         assertFalse(BrowserPolicy.isBlocked("com.google.android.youtube", detected, own))

@@ -51,6 +51,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnAlwaysOn: Button
     private lateinit var switchSteam: MaterialSwitch
     private lateinit var switchOnlyChrome: MaterialSwitch
+    private lateinit var switchRedditApp: MaterialSwitch
+    private lateinit var switchRedditWeb: MaterialSwitch
     private lateinit var btnUsageAccess: Button
     private lateinit var btnOverlay: Button
     private lateinit var browserList: TextView
@@ -106,6 +108,33 @@ class MainActivity : AppCompatActivity() {
         switchSteam = findViewById(R.id.switchSteam)
         switchOnlyChrome = findViewById(R.id.switchOnlyChrome)
         btnUsageAccess = findViewById(R.id.btnUsageAccess)
+        switchRedditApp = findViewById(R.id.switchRedditApp)
+        switchRedditWeb = findViewById(R.id.switchRedditWeb)
+        switchRedditApp.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            if (checked && !AppBlocker.hasPermissions(this)) {
+                Toast.makeText(this, R.string.only_chrome_needs_permissions, Toast.LENGTH_LONG).show()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.blockRedditApp = checked
+            GuardService.start(this)
+            refresh()
+        }
+        switchRedditWeb.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.blockRedditWeb = checked
+        }
         btnOverlay = findViewById(R.id.btnOverlay)
         browserList = findViewById(R.id.browserList)
         switchOnlyChrome.setOnCheckedChangeListener { _, checked ->
@@ -257,7 +286,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         refresh()
         // Make sure protection is running whenever the app is opened (e.g. after Samsung killed it).
-        if ((store.autoProtect && Permissions.hasStorage(this)) || store.onlyChrome) GuardService.start(this)
+        if ((store.autoProtect && Permissions.hasStorage(this)) || store.appBlocking) GuardService.start(this)
         if (store.webFilter && !WebFilterService.isRunning && VpnService.prepare(this) == null) {
             WebFilterService.start(this)
         }
@@ -268,9 +297,9 @@ class MainActivity : AppCompatActivity() {
             when {
                 consent != null -> vpnRequest.launch(consent)
                 !Lock.isAdminActive(this) -> adminRequest.launch(Lock.adminRequestIntent(this))
-                store.onlyChrome && !AppBlocker.hasUsageAccess(this) ->
+                store.appBlocking && !AppBlocker.hasUsageAccess(this) ->
                     startActivity(AppBlocker.usageAccessIntent(this))
-                store.onlyChrome && !AppBlocker.canShowOverApps(this) ->
+                store.appBlocking && !AppBlocker.canShowOverApps(this) ->
                     startActivity(AppBlocker.overlayIntent(this))
             }
         }
@@ -300,11 +329,13 @@ class MainActivity : AppCompatActivity() {
         switchAuto.isChecked = store.autoProtect
         switchSteam.isChecked = store.blockSteamCommunity
         switchOnlyChrome.isChecked = store.onlyChrome
+        switchRedditApp.isChecked = store.blockRedditApp
+        switchRedditWeb.isChecked = store.blockRedditWeb
         updatingUi = false
         btnUsageAccess.visibility = if (AppBlocker.hasUsageAccess(this)) View.GONE else View.VISIBLE
         btnOverlay.visibility = if (AppBlocker.canShowOverApps(this)) View.GONE else View.VISIBLE
         AppBlocker.forgetBrowsers()
-        val blocked = AppBlocker.blockedBrowsers(this).map { AppBlocker.label(this, it) }
+        val blocked = AppBlocker.blockedApps(this).map { AppBlocker.label(this, it) }
         browserList.text = if (blocked.isEmpty()) getString(R.string.browsers_none)
         else getString(R.string.browsers_blocked, blocked.joinToString(", "))
         renderLock(storage)

@@ -111,8 +111,8 @@ class WebFilterService : VpnService() {
 
     private fun handle(p: Ipv4Udp.Packet, rules: FilterRules, output: FileOutputStream) {
         val q = Dns.parseQuestion(p.payload) ?: return
-        val steam = Store.get(this).blockSteamCommunity
-        val response = when (val d = rules.decide(q.name, steam)) {
+        val store = Store.get(this)
+        val response = when (val d = rules.decide(q.name, store.blockSteamCommunity, store.blockRedditWeb)) {
             FilterRules.Decision.Block -> Dns.nxdomain(p.payload, q)
             is FilterRules.Decision.SafeSearch ->
                 if (q.type == Dns.TYPE_A) {

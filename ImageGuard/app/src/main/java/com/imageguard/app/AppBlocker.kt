@@ -69,9 +69,17 @@ object AppBlocker {
         return found
     }
 
-    /** Installed browsers that are blocked (everything except Chrome). */
-    fun blockedBrowsers(context: Context): List<String> =
-        detectBrowsers(context).filter { BrowserPolicy.isBlocked(it, browsers, context.packageName) }.sorted()
+    /** Installed apps that are blocked with the current settings. */
+    fun blockedApps(context: Context): List<String> {
+        val store = Store.get(context)
+        val pm = context.packageManager
+        val candidates = detectBrowsers(context) + BrowserPolicy.REDDIT_APPS.filter { isInstalled(pm, it) }
+        return candidates.filter {
+            BrowserPolicy.blockReason(
+                it, browsers, context.packageName, store.onlyChrome, store.blockRedditApp
+            ) != null
+        }.sorted()
+    }
 
     fun forgetBrowsers() {
         browsersAt = 0L
@@ -118,14 +126,18 @@ object AppBlocker {
         if (!hasUsageAccess(context)) return
         val fg = currentForeground(context) ?: return
         if (fg == context.packageName) return
-        if (!BrowserPolicy.isBlocked(fg, detectBrowsers(context), context.packageName)) return
+        val store = Store.get(context)
+        val reason = BrowserPolicy.blockReason(
+            fg, if (store.onlyChrome) detectBrowsers(context) else emptySet(), context.packageName,
+            store.onlyChrome, store.blockRedditApp,
+        ) ?: return
         val now = System.currentTimeMillis()
         if (now - lastBlockAt < 1_500) return
         lastBlockAt = now
-        block(context, fg)
+        block(context, fg, reason)
     }
 
-    private fun block(context: Context, pkg: String) {
+    private fun block(context: Context, pkg: String, reason: BrowserPolicy.Reason) {
         if (!canShowOverApps(context)) {
             Lock.notifyTampered(context, R.string.tamper_browser_permission)
             return
@@ -138,6 +150,7 @@ object AppBlocker {
             context.startActivity(
                 Intent(context, BlockedActivity::class.java)
                     .putExtra(BlockedActivity.EXTRA_PACKAGE, pkg)
+                    .putExtra(BlockedActivity.EXTRA_REDDIT, reason == BrowserPolicy.Reason.REDDIT)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             )
         } catch (e: Exception) {

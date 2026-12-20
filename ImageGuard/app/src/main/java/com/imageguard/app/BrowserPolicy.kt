@@ -24,6 +24,44 @@ object BrowserPolicy {
         "io.github.forkmaintainers.iceraven", "org.ironfoxoss.ironfox", "com.stoutner.privacybrowser.standard",
     )
 
+    /** The official Reddit app and third-party Reddit apps. */
+    val REDDIT_APPS = setOf(
+        "com.reddit.frontpage",
+        "ml.docilealligator.infinityforreddit",
+        "ml.docilealligator.infinityforreddit.plus",
+        "com.rubenmayayo.reddit",
+        "org.quantumbadger.redreader",
+        "com.laurencedawson.reddit_sync",
+        "com.laurencedawson.reddit_sync.pro",
+        "com.laurencedawson.reddit_sync.dev",
+        "free.reddit.news",
+        "reddit.news",
+        "o.o.joey",
+        "me.ccrama.redditslide",
+        "me.edgan.redditslide",
+        "com.andrewshu.android.reddit",
+        "com.andrewshu.android.redditdonation",
+        "com.onelouder.baconreader",
+        "com.onelouder.baconreader.premium",
+    )
+
+    enum class Reason { OTHER_BROWSER, REDDIT }
+
+    /** Why [pkg] is blocked, or null if it isn't. */
+    fun blockReason(
+        pkg: String,
+        detectedBrowsers: Set<String>,
+        ownPackage: String,
+        onlyChrome: Boolean = true,
+        blockReddit: Boolean = false,
+    ): Reason? = when {
+        pkg == ownPackage -> null
+        blockReddit && pkg in REDDIT_APPS -> Reason.REDDIT
+        onlyChrome && pkg !in CHROME && (pkg in detectedBrowsers || pkg in KNOWN_BROWSERS) ->
+            Reason.OTHER_BROWSER
+        else -> null
+    }
+
     fun isBlocked(pkg: String, detectedBrowsers: Set<String>, ownPackage: String): Boolean =
-        pkg != ownPackage && pkg !in CHROME && (pkg in detectedBrowsers || pkg in KNOWN_BROWSERS)
+        blockReason(pkg, detectedBrowsers, ownPackage) != null
 }

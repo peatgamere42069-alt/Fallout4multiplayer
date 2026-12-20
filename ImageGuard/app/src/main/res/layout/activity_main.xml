@@ -262,6 +262,26 @@
                     android:text="@string/only_chrome_body"
                     android:textAppearance="?attr/textAppearanceBodySmall" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchRedditApp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/reddit_app"
+                    android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchRedditWeb"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/reddit_web" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/reddit_body"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+
                 <Button
                     android:id="@+id/btnUsageAccess"
                     android:layout_width="match_parent"

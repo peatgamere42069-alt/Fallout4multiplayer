@@ -69,6 +69,19 @@ class Store private constructor(private val context: Context) {
         get() = prefs.getBoolean("only_chrome", false)
         set(v) = prefs.edit().putBoolean("only_chrome", v).apply()
 
+    /** Block the Reddit app and third-party Reddit apps when opened. */
+    var blockRedditApp: Boolean
+        get() = prefs.getBoolean("block_reddit_app", false)
+        set(v) = prefs.edit().putBoolean("block_reddit_app", v).apply()
+
+    /** Block reddit.com and Reddit's image/video servers in the web filter. */
+    var blockRedditWeb: Boolean
+        get() = prefs.getBoolean("block_reddit_web", false)
+        set(v) = prefs.edit().putBoolean("block_reddit_web", v).apply()
+
+    /** Whether the on-screen app blocker needs to run. */
+    val appBlocking: Boolean get() = onlyChrome || blockRedditApp
+
     // ---- lock ----
 
     var locked: Boolean

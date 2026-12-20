@@ -52,6 +52,23 @@
         <package android:name="com.duckduckgo.mobile.android" />
         <package android:name="org.torproject.torbrowser" />
         <package android:name="com.android.chrome" />
+        <package android:name="com.reddit.frontpage" />
+        <package android:name="ml.docilealligator.infinityforreddit" />
+        <package android:name="ml.docilealligator.infinityforreddit.plus" />
+        <package android:name="com.rubenmayayo.reddit" />
+        <package android:name="org.quantumbadger.redreader" />
+        <package android:name="com.laurencedawson.reddit_sync" />
+        <package android:name="com.laurencedawson.reddit_sync.pro" />
+        <package android:name="com.laurencedawson.reddit_sync.dev" />
+        <package android:name="free.reddit.news" />
+        <package android:name="reddit.news" />
+        <package android:name="o.o.joey" />
+        <package android:name="me.ccrama.redditslide" />
+        <package android:name="me.edgan.redditslide" />
+        <package android:name="com.andrewshu.android.reddit" />
+        <package android:name="com.andrewshu.android.redditdonation" />
+        <package android:name="com.onelouder.baconreader" />
+        <package android:name="com.onelouder.baconreader.premium" />
     </queries>
 
     <application

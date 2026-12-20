@@ -57,6 +57,13 @@ Search engines that can't be forced into SafeSearch (Brave Search, Yandex, Yahoo
 Ecosia, Qwant, Kagi and others) are blocked by the web filter in every browser, so Chrome searches
 go through Google, Bing or DuckDuckGo with SafeSearch locked on.
 
+## Reddit
+
+**Block the Reddit app** covers the official Reddit app and third-party Reddit apps (Infinity,
+Boost, RedReader, Sync, Relay and others) with the blocking screen when opened, including ones
+downloaded later. **Also block the Reddit website** blocks reddit.com and Reddit's image and video
+servers in every browser and app.
+
 ## Lock
 
 **Lock now** (top of the main screen) makes protection hard to switch off:

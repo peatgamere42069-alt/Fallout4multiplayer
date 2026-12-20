@@ -12,11 +12,16 @@ class FilterRules(private val blocked: Set<String>) {
         object ForwardUnfiltered : Decision()
     }
 
-    fun decide(rawName: String, blockSteamCommunity: Boolean = false): Decision {
+    fun decide(
+        rawName: String,
+        blockSteamCommunity: Boolean = false,
+        blockReddit: Boolean = false,
+    ): Decision {
         val name = rawName.lowercase().trimEnd('.')
         safeSearchHost(name)?.let { return Decision.SafeSearch(it) }
         if (isBlocked(name)) return Decision.Block
         if (blockSteamCommunity && matchesSuffix(name, STEAM_USER_CONTENT)) return Decision.Block
+        if (blockReddit && matchesSuffix(name, REDDIT_DOMAINS)) return Decision.Block
         if (name in YOUTUBE) return Decision.ForwardUnfiltered
         return Decision.Forward
     }
@@ -58,6 +63,12 @@ class FilterRules(private val blocked: Set<String>) {
             "steamusercontent.com", // images.steamusercontent.com and other UGC hosts
             "steamuserimages-a.akamaihd.net",
             "steamusercontent-a.akamaihd.net",
+        )
+
+        /** reddit.com plus the servers for its images, videos and app API. */
+        val REDDIT_DOMAINS = setOf(
+            "reddit.com", "redd.it", "redditmedia.com", "redditstatic.com",
+            "reddituploads.com", "reddit.app.link", "redditspace.com",
         )
 
         const val GOOGLE_SAFE = "forcesafesearch.google.com"

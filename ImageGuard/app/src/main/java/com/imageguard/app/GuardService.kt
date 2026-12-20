@@ -78,14 +78,14 @@ class GuardService : Service() {
         val power = getSystemService(android.os.PowerManager::class.java)
         scope.launch(Dispatchers.Default) {
             while (isActive) {
-                if (store.onlyChrome && power.isInteractive) {
+                if (store.appBlocking && power.isInteractive) {
                     try {
                         AppBlocker.check(this@GuardService)
                     } catch (e: Exception) {
                         // Usage data briefly unavailable; try again next tick.
                     }
                 }
-                delay(if (store.onlyChrome) 800L else 5_000L)
+                delay(if (store.appBlocking) 800L else 5_000L)
             }
         }
     }
@@ -111,7 +111,7 @@ class GuardService : Service() {
                         Lock.clearTamper(ctx, R.string.tamper_vpn)
                     }
                     if (!Lock.isAdminActive(ctx)) Lock.notifyTampered(ctx, R.string.tamper_admin)
-                    if (store.onlyChrome && !AppBlocker.hasPermissions(ctx)) {
+                    if (store.appBlocking && !AppBlocker.hasPermissions(ctx)) {
                         Lock.notifyTampered(ctx, R.string.tamper_browser_permission)
                     } else {
                         Lock.clearTamper(ctx, R.string.tamper_browser_permission)
@@ -129,7 +129,7 @@ class GuardService : Service() {
         when (intent?.action) {
             ACTION_FULL_SCAN -> startFullScan()
             ACTION_CANCEL_SCAN -> fullScanJob?.cancel()
-            ACTION_STOP -> if (!store.onlyChrome) {
+            ACTION_STOP -> if (!store.appBlocking) {
                 stopIfIdle(force = true)
                 return START_NOT_STICKY
             }
@@ -193,13 +193,13 @@ class GuardService : Service() {
                 ScanState.mutable.value = ScanState.mutable.value.copy(running = false)
                 updateForegroundText(foregroundText())
                 // This job is still "active" while in finally, so decide on autoProtect alone.
-                if (!store.autoProtect && !store.onlyChrome) stopIfIdle(force = true)
+                if (!store.autoProtect && !store.appBlocking) stopIfIdle(force = true)
             }
         }
     }
 
     private fun stopIfIdle(force: Boolean = false) {
-        if (force || (!store.autoProtect && !store.onlyChrome && fullScanJob?.isActive != true)) {
+        if (force || (!store.autoProtect && !store.appBlocking && fullScanJob?.isActive != true)) {
             fullScanJob?.cancel()
             unregisterObserver()
             stopForeground(STOP_FOREGROUND_REMOVE)

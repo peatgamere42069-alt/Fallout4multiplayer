@@ -16,7 +16,7 @@ class BootReceiver : BroadcastReceiver() {
                 // Turning on "Always-on VPN" in Settings makes Android start it instead.
             }
         }
-        if ((store.autoProtect && Permissions.hasStorage(context)) || store.onlyChrome) {
+        if ((store.autoProtect && Permissions.hasStorage(context)) || store.appBlocking) {
             try {
                 GuardService.start(context)
             } catch (e: Exception) {

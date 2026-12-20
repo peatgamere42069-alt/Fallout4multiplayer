@@ -114,6 +114,15 @@ class DnsFilterTest {
         }
     }
 
+    @Test fun blocksRedditWebsiteOnlyWhenEnabled() {
+        for (host in listOf("www.reddit.com", "reddit.com", "old.reddit.com", "oauth.reddit.com",
+            "i.redd.it", "v.redd.it", "preview.redd.it", "styles.redditmedia.com", "www.redditstatic.com")) {
+            assertEquals(host, FilterRules.Decision.Block, rules.decide(host, blockReddit = true))
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockReddit = false))
+        }
+        assertEquals(FilterRules.Decision.Forward, rules.decide("notreddit.com", blockReddit = true))
+    }
+
     @Test fun leavesYouTubeUnrestricted() {
         for (host in listOf("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.com")) {
             assertEquals(host, FilterRules.Decision.ForwardUnfiltered, rules.decide(host))

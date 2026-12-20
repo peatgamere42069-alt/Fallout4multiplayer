@@ -70,11 +70,15 @@
     <string name="steam_filter_body">Hides user-uploaded images in Steam\'s Community Hubs (artwork, screenshots, Workshop and guide images), plus images shared in Steam chat. The store, login, Steam Guard and chat keep working. Needs the web filter on. After changing this, close and reopen Steam. For the Steam store, also set Steam\'s own Content Preferences (store.steampowered.com/account/preferences) to hide adult content.</string>
     <string name="only_chrome">Only allow Google Chrome</string>
     <string name="only_chrome_body">Any other browser (Samsung Internet, Opera, Opera GX, Firefox, Brave, Edge, Tor, DuckDuckGo and others, including ones downloaded later) is covered by a blocking screen as soon as it opens. Set Chrome as your default browser so links open in it. Needs Usage access and Display over other apps.</string>
+    <string name="reddit_app">Block the Reddit app</string>
+    <string name="reddit_web">Also block the Reddit website</string>
+    <string name="reddit_body">Blocks the official Reddit app and third-party Reddit apps (Infinity, Boost, RedReader, Sync, Relay and others) when opened, including if downloaded later. The website option blocks reddit.com and Reddit images and videos in every browser and app (it also stops third-party Reddit apps loading anything). The app option needs Usage access and Display over other apps.</string>
+    <string name="blocked_message_reddit">%1$s is blocked by ImageGuard.</string>
     <string name="btn_usage_access">Allow usage access</string>
     <string name="btn_overlay">Allow display over other apps</string>
     <string name="usage_access_hint">Find ImageGuard in the list and switch on usage access.</string>
     <string name="browsers_none">No other browsers installed.</string>
-    <string name="browsers_blocked">Blocked: %1$s</string>
+    <string name="browsers_blocked">Blocked apps: %1$s</string>
     <string name="only_chrome_needs_permissions">Allow usage access and display over other apps first.</string>
     <string name="blocked_message">%1$s is blocked by ImageGuard.\n\nUse Google Chrome instead.</string>
     <string name="blocked_open_chrome">Open Chrome</string>
