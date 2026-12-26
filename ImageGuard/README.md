@@ -64,6 +64,13 @@ Boost, RedReader, Sync, Relay and others) with the blocking screen when opened, 
 downloaded later. **Also block the Reddit website** blocks reddit.com and Reddit's image and video
 servers in every browser and app.
 
+## X (Twitter)
+
+**Block the X (Twitter) app** covers the X app and X Lite with the blocking screen when opened.
+**Also block the X (Twitter) website** blocks x.com, twitter.com, twimg.com (X's images and
+videos) and t.co (its link shortener) in every browser and app, so X posts embedded on other sites
+and t.co links stop working too.
+
 ## Lock
 
 **Lock now** (top of the main screen) makes protection hard to switch off:

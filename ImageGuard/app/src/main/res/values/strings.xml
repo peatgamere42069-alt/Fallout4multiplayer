@@ -73,6 +73,9 @@
     <string name="reddit_app">Block the Reddit app</string>
     <string name="reddit_web">Also block the Reddit website</string>
     <string name="reddit_body">Blocks the official Reddit app and third-party Reddit apps (Infinity, Boost, RedReader, Sync, Relay and others) when opened, including if downloaded later. The website option blocks reddit.com and Reddit images and videos in every browser and app (it also stops third-party Reddit apps loading anything). The app option needs Usage access and Display over other apps.</string>
+    <string name="twitter_app">Block the X (Twitter) app</string>
+    <string name="twitter_web">Also block the X (Twitter) website</string>
+    <string name="twitter_body">Blocks the X app and X Lite when opened, including if downloaded later. The website option blocks x.com, twitter.com and X images and videos in every browser and app. X posts embedded on other websites and t.co links stop working too. The app option needs Usage access and Display over other apps.</string>
     <string name="blocked_message_reddit">%1$s is blocked by ImageGuard.</string>
     <string name="btn_usage_access">Allow usage access</string>
     <string name="btn_overlay">Allow display over other apps</string>

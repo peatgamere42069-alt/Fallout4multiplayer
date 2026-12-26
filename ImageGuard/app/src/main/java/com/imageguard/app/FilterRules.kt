@@ -16,12 +16,14 @@ class FilterRules(private val blocked: Set<String>) {
         rawName: String,
         blockSteamCommunity: Boolean = false,
         blockReddit: Boolean = false,
+        blockTwitter: Boolean = false,
     ): Decision {
         val name = rawName.lowercase().trimEnd('.')
         safeSearchHost(name)?.let { return Decision.SafeSearch(it) }
         if (isBlocked(name)) return Decision.Block
         if (blockSteamCommunity && matchesSuffix(name, STEAM_USER_CONTENT)) return Decision.Block
         if (blockReddit && matchesSuffix(name, REDDIT_DOMAINS)) return Decision.Block
+        if (blockTwitter && matchesSuffix(name, TWITTER_DOMAINS)) return Decision.Block
         if (name in YOUTUBE) return Decision.ForwardUnfiltered
         return Decision.Forward
     }
@@ -70,6 +72,9 @@ class FilterRules(private val blocked: Set<String>) {
             "reddit.com", "redd.it", "redditmedia.com", "redditstatic.com",
             "reddituploads.com", "reddit.app.link", "redditspace.com",
         )
+
+        /** X / Twitter, its image and video servers (twimg.com) and its link shortener. */
+        val TWITTER_DOMAINS = setOf("x.com", "twitter.com", "twimg.com", "t.co", "tweetdeck.com")
 
         const val GOOGLE_SAFE = "forcesafesearch.google.com"
         const val BING_SAFE = "strict.bing.com"

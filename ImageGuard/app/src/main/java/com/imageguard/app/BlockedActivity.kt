@@ -60,7 +60,7 @@ class BlockedActivity : AppCompatActivity() {
     private fun show(intent: Intent?) {
         pkg = intent?.getStringExtra(EXTRA_PACKAGE)
         val name = pkg?.let { AppBlocker.label(this, it) } ?: getString(R.string.unknown)
-        val reddit = intent?.getBooleanExtra(EXTRA_REDDIT, false) == true
+        val reddit = intent?.getBooleanExtra(EXTRA_NOT_BROWSER, false) == true
         message.text = getString(if (reddit) R.string.blocked_message_reddit else R.string.blocked_message, name)
         openChromeButton.visibility = if (reddit) android.view.View.GONE else android.view.View.VISIBLE
     }
@@ -89,6 +89,6 @@ class BlockedActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PACKAGE = "pkg"
-        const val EXTRA_REDDIT = "reddit"
+        const val EXTRA_NOT_BROWSER = "not_browser"
     }
 }

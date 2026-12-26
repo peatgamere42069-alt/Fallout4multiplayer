@@ -73,10 +73,12 @@ object AppBlocker {
     fun blockedApps(context: Context): List<String> {
         val store = Store.get(context)
         val pm = context.packageManager
-        val candidates = detectBrowsers(context) + BrowserPolicy.REDDIT_APPS.filter { isInstalled(pm, it) }
+        val candidates = detectBrowsers(context) +
+            (BrowserPolicy.REDDIT_APPS + BrowserPolicy.TWITTER_APPS).filter { isInstalled(pm, it) }
         return candidates.filter {
             BrowserPolicy.blockReason(
-                it, browsers, context.packageName, store.onlyChrome, store.blockRedditApp
+                it, browsers, context.packageName, store.onlyChrome, store.blockRedditApp,
+                store.blockTwitterApp,
             ) != null
         }.sorted()
     }
@@ -129,7 +131,7 @@ object AppBlocker {
         val store = Store.get(context)
         val reason = BrowserPolicy.blockReason(
             fg, if (store.onlyChrome) detectBrowsers(context) else emptySet(), context.packageName,
-            store.onlyChrome, store.blockRedditApp,
+            store.onlyChrome, store.blockRedditApp, store.blockTwitterApp,
         ) ?: return
         val now = System.currentTimeMillis()
         if (now - lastBlockAt < 1_500) return
@@ -150,7 +152,7 @@ object AppBlocker {
             context.startActivity(
                 Intent(context, BlockedActivity::class.java)
                     .putExtra(BlockedActivity.EXTRA_PACKAGE, pkg)
-                    .putExtra(BlockedActivity.EXTRA_REDDIT, reason == BrowserPolicy.Reason.REDDIT)
+                    .putExtra(BlockedActivity.EXTRA_NOT_BROWSER, reason != BrowserPolicy.Reason.OTHER_BROWSER)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             )
         } catch (e: Exception) {

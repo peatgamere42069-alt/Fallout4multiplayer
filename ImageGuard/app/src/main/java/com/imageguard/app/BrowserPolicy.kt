@@ -45,7 +45,10 @@ object BrowserPolicy {
         "com.onelouder.baconreader.premium",
     )
 
-    enum class Reason { OTHER_BROWSER, REDDIT }
+    /** X (Twitter) and X Lite. */
+    val TWITTER_APPS = setOf("com.twitter.android", "com.twitter.android.lite")
+
+    enum class Reason { OTHER_BROWSER, REDDIT, TWITTER }
 
     /** Why [pkg] is blocked, or null if it isn't. */
     fun blockReason(
@@ -54,9 +57,11 @@ object BrowserPolicy {
         ownPackage: String,
         onlyChrome: Boolean = true,
         blockReddit: Boolean = false,
+        blockTwitter: Boolean = false,
     ): Reason? = when {
         pkg == ownPackage -> null
         blockReddit && pkg in REDDIT_APPS -> Reason.REDDIT
+        blockTwitter && pkg in TWITTER_APPS -> Reason.TWITTER
         onlyChrome && pkg !in CHROME && (pkg in detectedBrowsers || pkg in KNOWN_BROWSERS) ->
             Reason.OTHER_BROWSER
         else -> null

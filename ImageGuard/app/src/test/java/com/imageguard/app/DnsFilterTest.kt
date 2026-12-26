@@ -123,6 +123,17 @@ class DnsFilterTest {
         assertEquals(FilterRules.Decision.Forward, rules.decide("notreddit.com", blockReddit = true))
     }
 
+    @Test fun blocksTwitterWebsiteOnlyWhenEnabled() {
+        for (host in listOf("x.com", "www.x.com", "api.x.com", "twitter.com", "mobile.twitter.com",
+            "pbs.twimg.com", "video.twimg.com", "abs.twimg.com", "t.co")) {
+            assertEquals(host, FilterRules.Decision.Block, rules.decide(host, blockTwitter = true))
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockTwitter = false))
+        }
+        for (host in listOf("x.ai", "grok.com", "box.com", "netflix.com", "microsoft.co", "dropbox.com")) {
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockTwitter = true))
+        }
+    }
+
     @Test fun leavesYouTubeUnrestricted() {
         for (host in listOf("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.com")) {
             assertEquals(host, FilterRules.Decision.ForwardUnfiltered, rules.decide(host))

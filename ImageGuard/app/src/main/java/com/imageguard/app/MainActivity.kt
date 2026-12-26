@@ -53,6 +53,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchOnlyChrome: MaterialSwitch
     private lateinit var switchRedditApp: MaterialSwitch
     private lateinit var switchRedditWeb: MaterialSwitch
+    private lateinit var switchTwitterApp: MaterialSwitch
+    private lateinit var switchTwitterWeb: MaterialSwitch
     private lateinit var btnUsageAccess: Button
     private lateinit var btnOverlay: Button
     private lateinit var browserList: TextView
@@ -134,6 +136,33 @@ class MainActivity : AppCompatActivity() {
                 return@setOnCheckedChangeListener
             }
             store.blockRedditWeb = checked
+        }
+        switchTwitterApp = findViewById(R.id.switchTwitterApp)
+        switchTwitterWeb = findViewById(R.id.switchTwitterWeb)
+        switchTwitterApp.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            if (checked && !AppBlocker.hasPermissions(this)) {
+                Toast.makeText(this, R.string.only_chrome_needs_permissions, Toast.LENGTH_LONG).show()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.blockTwitterApp = checked
+            GuardService.start(this)
+            refresh()
+        }
+        switchTwitterWeb.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.blockTwitterWeb = checked
         }
         btnOverlay = findViewById(R.id.btnOverlay)
         browserList = findViewById(R.id.browserList)
@@ -331,6 +360,8 @@ class MainActivity : AppCompatActivity() {
         switchOnlyChrome.isChecked = store.onlyChrome
         switchRedditApp.isChecked = store.blockRedditApp
         switchRedditWeb.isChecked = store.blockRedditWeb
+        switchTwitterApp.isChecked = store.blockTwitterApp
+        switchTwitterWeb.isChecked = store.blockTwitterWeb
         updatingUi = false
         btnUsageAccess.visibility = if (AppBlocker.hasUsageAccess(this)) View.GONE else View.VISIBLE
         btnOverlay.visibility = if (AppBlocker.canShowOverApps(this)) View.GONE else View.VISIBLE

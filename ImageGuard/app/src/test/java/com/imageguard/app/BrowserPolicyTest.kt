@@ -33,6 +33,16 @@ class BrowserPolicyTest {
             == BrowserPolicy.Reason.OTHER_BROWSER)
     }
 
+    @Test fun twitterAppsBlockedOnlyWhenEnabled() {
+        for (p in BrowserPolicy.TWITTER_APPS) {
+            assertTrue(p, BrowserPolicy.blockReason(p, detected, own, onlyChrome = false, blockTwitter = true)
+                == BrowserPolicy.Reason.TWITTER)
+            assertTrue(p, BrowserPolicy.blockReason(p, detected, own, onlyChrome = true, blockReddit = true) == null)
+        }
+        assertTrue(BrowserPolicy.blockReason("com.reddit.frontpage", detected, own, onlyChrome = false,
+            blockTwitter = true) == null)
+    }
+
     @Test fun ordinaryAppsAndImageGuardAreNotBlocked() {
         assertFalse(BrowserPolicy.isBlocked("com.valvesoftware.android.steam.community", detected, own))
         assertFalse(BrowserPolicy.isBlocked("com.google.android.youtube", detected, own))

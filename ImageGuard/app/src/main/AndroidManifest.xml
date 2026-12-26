@@ -52,6 +52,8 @@
         <package android:name="com.duckduckgo.mobile.android" />
         <package android:name="org.torproject.torbrowser" />
         <package android:name="com.android.chrome" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.twitter.android.lite" />
         <package android:name="com.reddit.frontpage" />
         <package android:name="ml.docilealligator.infinityforreddit" />
         <package android:name="ml.docilealligator.infinityforreddit.plus" />

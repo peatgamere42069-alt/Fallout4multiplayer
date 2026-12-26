@@ -79,8 +79,18 @@ class Store private constructor(private val context: Context) {
         get() = prefs.getBoolean("block_reddit_web", false)
         set(v) = prefs.edit().putBoolean("block_reddit_web", v).apply()
 
+    /** Block the X (Twitter) app when opened. */
+    var blockTwitterApp: Boolean
+        get() = prefs.getBoolean("block_twitter_app", false)
+        set(v) = prefs.edit().putBoolean("block_twitter_app", v).apply()
+
+    /** Block x.com / twitter.com and X's media servers in the web filter. */
+    var blockTwitterWeb: Boolean
+        get() = prefs.getBoolean("block_twitter_web", false)
+        set(v) = prefs.edit().putBoolean("block_twitter_web", v).apply()
+
     /** Whether the on-screen app blocker needs to run. */
-    val appBlocking: Boolean get() = onlyChrome || blockRedditApp
+    val appBlocking: Boolean get() = onlyChrome || blockRedditApp || blockTwitterApp
 
     // ---- lock ----
 
