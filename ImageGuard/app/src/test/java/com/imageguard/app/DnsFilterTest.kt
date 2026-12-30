@@ -134,6 +134,19 @@ class DnsFilterTest {
         }
     }
 
+    @Test fun blocksLive2dViewersOnlyWhenEnabled() {
+        for (host in listOf("l2d.su", "www.l2d.su", "azurlane.nagami.moe", "nikke-db.pages.dev",
+            "imduck42.github.io", "chaoray.github.io", "live2dviewerex.com", "my-live2d-viewer.vercel.app",
+            "l2dviewer.example.net")) {
+            assertEquals(host, FilterRules.Decision.Block, rules.decide(host, blockLive2d = true))
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockLive2d = false))
+        }
+        for (host in listOf("github.io", "github.com", "pages.dev", "torvalds.github.io", "nagami.moe",
+            "live2d.com")) {
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockLive2d = true))
+        }
+    }
+
     @Test fun leavesYouTubeUnrestricted() {
         for (host in listOf("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.com")) {
             assertEquals(host, FilterRules.Decision.ForwardUnfiltered, rules.decide(host))

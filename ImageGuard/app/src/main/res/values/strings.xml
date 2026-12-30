@@ -76,6 +76,8 @@
     <string name="twitter_app">Block the X (Twitter) app</string>
     <string name="twitter_web">Also block the X (Twitter) website</string>
     <string name="twitter_body">Blocks the X app and X Lite when opened, including if downloaded later. The website option blocks x.com, twitter.com and X images and videos in every browser and app. X posts embedded on other websites and t.co links stop working too. The app option needs Usage access and Display over other apps.</string>
+    <string name="live2d">Block Live2D viewers</string>
+    <string name="live2d_body">Blocks Live2D and Spine model viewer websites (such as l2d.su and the Azur Lane, NIKKE and Blue Archive viewers) in every browser and app, plus the Live2DViewerEX app when opened. Blocking the app needs Usage access and Display over other apps.</string>
     <string name="blocked_message_reddit">%1$s is blocked by ImageGuard.</string>
     <string name="btn_usage_access">Allow usage access</string>
     <string name="btn_overlay">Allow display over other apps</string>

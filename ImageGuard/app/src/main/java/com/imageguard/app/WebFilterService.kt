@@ -113,7 +113,8 @@ class WebFilterService : VpnService() {
         val q = Dns.parseQuestion(p.payload) ?: return
         val store = Store.get(this)
         val response = when (val d = rules.decide(
-            q.name, store.blockSteamCommunity, store.blockRedditWeb, store.blockTwitterWeb
+            q.name, store.blockSteamCommunity, store.blockRedditWeb, store.blockTwitterWeb,
+            store.blockLive2d,
         )) {
             FilterRules.Decision.Block -> Dns.nxdomain(p.payload, q)
             is FilterRules.Decision.SafeSearch ->

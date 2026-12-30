@@ -89,8 +89,13 @@ class Store private constructor(private val context: Context) {
         get() = prefs.getBoolean("block_twitter_web", false)
         set(v) = prefs.edit().putBoolean("block_twitter_web", v).apply()
 
+    /** Block Live2D viewer websites and the Live2DViewerEX app. */
+    var blockLive2d: Boolean
+        get() = prefs.getBoolean("block_live2d", false)
+        set(v) = prefs.edit().putBoolean("block_live2d", v).apply()
+
     /** Whether the on-screen app blocker needs to run. */
-    val appBlocking: Boolean get() = onlyChrome || blockRedditApp || blockTwitterApp
+    val appBlocking: Boolean get() = onlyChrome || blockRedditApp || blockTwitterApp || blockLive2d
 
     // ---- lock ----
 

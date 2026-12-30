@@ -43,6 +43,13 @@ class BrowserPolicyTest {
             blockTwitter = true) == null)
     }
 
+    @Test fun live2dAppBlockedOnlyWhenEnabled() {
+        val p = "com.pavostudio.live2dviewerex"
+        assertTrue(BrowserPolicy.blockReason(p, detected, own, onlyChrome = false, blockLive2d = true)
+            == BrowserPolicy.Reason.LIVE2D)
+        assertTrue(BrowserPolicy.blockReason(p, detected, own, onlyChrome = true) == null)
+    }
+
     @Test fun ordinaryAppsAndImageGuardAreNotBlocked() {
         assertFalse(BrowserPolicy.isBlocked("com.valvesoftware.android.steam.community", detected, own))
         assertFalse(BrowserPolicy.isBlocked("com.google.android.youtube", detected, own))

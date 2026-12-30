@@ -17,6 +17,7 @@ class FilterRules(private val blocked: Set<String>) {
         blockSteamCommunity: Boolean = false,
         blockReddit: Boolean = false,
         blockTwitter: Boolean = false,
+        blockLive2d: Boolean = false,
     ): Decision {
         val name = rawName.lowercase().trimEnd('.')
         safeSearchHost(name)?.let { return Decision.SafeSearch(it) }
@@ -24,9 +25,15 @@ class FilterRules(private val blocked: Set<String>) {
         if (blockSteamCommunity && matchesSuffix(name, STEAM_USER_CONTENT)) return Decision.Block
         if (blockReddit && matchesSuffix(name, REDDIT_DOMAINS)) return Decision.Block
         if (blockTwitter && matchesSuffix(name, TWITTER_DOMAINS)) return Decision.Block
+        if (blockLive2d && isLive2dViewer(name)) return Decision.Block
         if (name in YOUTUBE) return Decision.ForwardUnfiltered
         return Decision.Forward
     }
+
+    /** Known Live2D / Spine model viewer sites, plus any host name that says it is one. */
+    fun isLive2dViewer(name: String): Boolean =
+        matchesSuffix(name, LIVE2D_VIEWERS) ||
+            LIVE2D_KEYWORDS.any { k -> name.split('.').any { it.contains(k) } }
 
     private fun matchesSuffix(name: String, set: Set<String>): Boolean =
         set.any { name == it || name.endsWith(".$it") }
@@ -75,6 +82,18 @@ class FilterRules(private val blocked: Set<String>) {
 
         /** X / Twitter, its image and video servers (twimg.com) and its link shortener. */
         val TWITTER_DOMAINS = setOf("x.com", "twitter.com", "twimg.com", "t.co", "tweetdeck.com")
+
+        /**
+         * Live2D viewer sites. Viewers on GitHub Pages can only be blocked per account
+         * (DNS can't see the path), so whole *.github.io accounts that host viewers are listed.
+         */
+        val LIVE2D_VIEWERS = setOf(
+            "l2d.su", "azurlane.nagami.moe", "nikke-db.pages.dev", "nikke-db-legacy.pages.dev",
+            "imduck42.github.io", "zuttodos.github.io", "guansss.github.io", "chaoray.github.io",
+            "alg-wiki.github.io", "kka-aris.github.io", "respectz.github.io",
+            "bungaku-moe.github.io", "live2dviewerex.com", "pavostudio.com",
+        )
+        val LIVE2D_KEYWORDS = listOf("live2dviewer", "live2d-viewer", "l2dviewer", "l2d-viewer", "spineviewer", "spine-viewer")
 
         const val GOOGLE_SAFE = "forcesafesearch.google.com"
         const val BING_SAFE = "strict.bing.com"

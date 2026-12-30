@@ -71,6 +71,13 @@ servers in every browser and app.
 videos) and t.co (its link shortener) in every browser and app, so X posts embedded on other sites
 and t.co links stop working too.
 
+## Live2D viewers
+
+**Block Live2D viewers** blocks Live2D / Spine model viewer websites (l2d.su, Azur Lane, NIKKE and
+Blue Archive viewers, and any site whose name contains "live2dviewer" or similar) plus the
+Live2DViewerEX app. Viewers hosted on GitHub Pages can only be blocked per account, because DNS
+filtering sees only the site name, not the page path.
+
 ## Lock
 
 **Lock now** (top of the main screen) makes protection hard to switch off:

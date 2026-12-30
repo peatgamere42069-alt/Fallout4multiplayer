@@ -302,6 +302,20 @@
                     android:text="@string/twitter_body"
                     android:textAppearance="?attr/textAppearanceBodySmall" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchLive2d"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/live2d"
+                    android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/live2d_body"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+
                 <Button
                     android:id="@+id/btnUsageAccess"
                     android:layout_width="match_parent"

@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchRedditWeb: MaterialSwitch
     private lateinit var switchTwitterApp: MaterialSwitch
     private lateinit var switchTwitterWeb: MaterialSwitch
+    private lateinit var switchLive2d: MaterialSwitch
     private lateinit var btnUsageAccess: Button
     private lateinit var btnOverlay: Button
     private lateinit var browserList: TextView
@@ -163,6 +164,21 @@ class MainActivity : AppCompatActivity() {
                 return@setOnCheckedChangeListener
             }
             store.blockTwitterWeb = checked
+        }
+        switchLive2d = findViewById(R.id.switchLive2d)
+        switchLive2d.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.blockLive2d = checked
+            if (checked && !AppBlocker.hasPermissions(this)) {
+                Toast.makeText(this, R.string.only_chrome_needs_permissions, Toast.LENGTH_LONG).show()
+            }
+            GuardService.start(this)
+            refresh()
         }
         btnOverlay = findViewById(R.id.btnOverlay)
         browserList = findViewById(R.id.browserList)
@@ -362,6 +378,7 @@ class MainActivity : AppCompatActivity() {
         switchRedditWeb.isChecked = store.blockRedditWeb
         switchTwitterApp.isChecked = store.blockTwitterApp
         switchTwitterWeb.isChecked = store.blockTwitterWeb
+        switchLive2d.isChecked = store.blockLive2d
         updatingUi = false
         btnUsageAccess.visibility = if (AppBlocker.hasUsageAccess(this)) View.GONE else View.VISIBLE
         btnOverlay.visibility = if (AppBlocker.canShowOverApps(this)) View.GONE else View.VISIBLE

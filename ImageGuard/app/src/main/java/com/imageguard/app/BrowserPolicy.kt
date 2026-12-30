@@ -48,7 +48,10 @@ object BrowserPolicy {
     /** X (Twitter) and X Lite. */
     val TWITTER_APPS = setOf("com.twitter.android", "com.twitter.android.lite")
 
-    enum class Reason { OTHER_BROWSER, REDDIT, TWITTER }
+    /** Live2D model viewer apps. */
+    val LIVE2D_APPS = setOf("com.pavostudio.live2dviewerex")
+
+    enum class Reason { OTHER_BROWSER, REDDIT, TWITTER, LIVE2D }
 
     /** Why [pkg] is blocked, or null if it isn't. */
     fun blockReason(
@@ -58,10 +61,12 @@ object BrowserPolicy {
         onlyChrome: Boolean = true,
         blockReddit: Boolean = false,
         blockTwitter: Boolean = false,
+        blockLive2d: Boolean = false,
     ): Reason? = when {
         pkg == ownPackage -> null
         blockReddit && pkg in REDDIT_APPS -> Reason.REDDIT
         blockTwitter && pkg in TWITTER_APPS -> Reason.TWITTER
+        blockLive2d && pkg in LIVE2D_APPS -> Reason.LIVE2D
         onlyChrome && pkg !in CHROME && (pkg in detectedBrowsers || pkg in KNOWN_BROWSERS) ->
             Reason.OTHER_BROWSER
         else -> null

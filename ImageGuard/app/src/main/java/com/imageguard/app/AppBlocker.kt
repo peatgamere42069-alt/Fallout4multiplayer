@@ -74,11 +74,11 @@ object AppBlocker {
         val store = Store.get(context)
         val pm = context.packageManager
         val candidates = detectBrowsers(context) +
-            (BrowserPolicy.REDDIT_APPS + BrowserPolicy.TWITTER_APPS).filter { isInstalled(pm, it) }
+            (BrowserPolicy.REDDIT_APPS + BrowserPolicy.TWITTER_APPS + BrowserPolicy.LIVE2D_APPS).filter { isInstalled(pm, it) }
         return candidates.filter {
             BrowserPolicy.blockReason(
                 it, browsers, context.packageName, store.onlyChrome, store.blockRedditApp,
-                store.blockTwitterApp,
+                store.blockTwitterApp, store.blockLive2d,
             ) != null
         }.sorted()
     }
@@ -131,7 +131,7 @@ object AppBlocker {
         val store = Store.get(context)
         val reason = BrowserPolicy.blockReason(
             fg, if (store.onlyChrome) detectBrowsers(context) else emptySet(), context.packageName,
-            store.onlyChrome, store.blockRedditApp, store.blockTwitterApp,
+            store.onlyChrome, store.blockRedditApp, store.blockTwitterApp, store.blockLive2d,
         ) ?: return
         val now = System.currentTimeMillis()
         if (now - lastBlockAt < 1_500) return
