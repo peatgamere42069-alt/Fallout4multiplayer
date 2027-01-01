@@ -78,6 +78,14 @@ Blue Archive viewers, and any site whose name contains "live2dviewer" or similar
 Live2DViewerEX app. Viewers hosted on GitHub Pages can only be blocked per account, because DNS
 filtering sees only the site name, not the page path.
 
+## Adult game wikis
+
+**Block adult game wikis** blocks wikis for pornographic games (they each have their own address on
+Fandom and Miraheze), adult game stores, forums and databases (Nutaku, F95zone, DLsite, FANZA,
+VNDB), explicit image boards, and any site whose address contains hentai, nsfw, r18, eroge, ecchi,
+rule34, porn or lewd. Wikis for normal games stay open; a single explicit page on a normal wiki
+can't be blocked, because DNS filtering only sees the site's name.
+
 ## Lock
 
 **Lock now** (top of the main screen) makes protection hard to switch off:

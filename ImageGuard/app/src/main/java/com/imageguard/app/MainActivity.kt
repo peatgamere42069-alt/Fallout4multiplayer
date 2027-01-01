@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchTwitterApp: MaterialSwitch
     private lateinit var switchTwitterWeb: MaterialSwitch
     private lateinit var switchLive2d: MaterialSwitch
+    private lateinit var switchAdultGames: MaterialSwitch
     private lateinit var btnUsageAccess: Button
     private lateinit var btnOverlay: Button
     private lateinit var browserList: TextView
@@ -166,6 +167,16 @@ class MainActivity : AppCompatActivity() {
             store.blockTwitterWeb = checked
         }
         switchLive2d = findViewById(R.id.switchLive2d)
+        switchAdultGames = findViewById(R.id.switchAdultGames)
+        switchAdultGames.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.blockAdultGames = checked
+        }
         switchLive2d.setOnCheckedChangeListener { _, checked ->
             if (updatingUi) return@setOnCheckedChangeListener
             if (!checked && store.locked) {
@@ -379,6 +390,7 @@ class MainActivity : AppCompatActivity() {
         switchTwitterApp.isChecked = store.blockTwitterApp
         switchTwitterWeb.isChecked = store.blockTwitterWeb
         switchLive2d.isChecked = store.blockLive2d
+        switchAdultGames.isChecked = store.blockAdultGames
         updatingUi = false
         btnUsageAccess.visibility = if (AppBlocker.hasUsageAccess(this)) View.GONE else View.VISIBLE
         btnOverlay.visibility = if (AppBlocker.canShowOverApps(this)) View.GONE else View.VISIBLE

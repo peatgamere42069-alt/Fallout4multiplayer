@@ -18,6 +18,7 @@ class FilterRules(private val blocked: Set<String>) {
         blockReddit: Boolean = false,
         blockTwitter: Boolean = false,
         blockLive2d: Boolean = false,
+        blockAdultGames: Boolean = false,
     ): Decision {
         val name = rawName.lowercase().trimEnd('.')
         safeSearchHost(name)?.let { return Decision.SafeSearch(it) }
@@ -26,6 +27,7 @@ class FilterRules(private val blocked: Set<String>) {
         if (blockReddit && matchesSuffix(name, REDDIT_DOMAINS)) return Decision.Block
         if (blockTwitter && matchesSuffix(name, TWITTER_DOMAINS)) return Decision.Block
         if (blockLive2d && isLive2dViewer(name)) return Decision.Block
+        if (blockAdultGames && isAdultGameSite(name)) return Decision.Block
         if (name in YOUTUBE) return Decision.ForwardUnfiltered
         return Decision.Forward
     }
@@ -34,6 +36,11 @@ class FilterRules(private val blocked: Set<String>) {
     fun isLive2dViewer(name: String): Boolean =
         matchesSuffix(name, LIVE2D_VIEWERS) ||
             LIVE2D_KEYWORDS.any { k -> name.split('.').any { it.contains(k) } }
+
+    /** Adult game wikis, stores and databases, plus any host name with an explicit word in it. */
+    fun isAdultGameSite(name: String): Boolean =
+        matchesSuffix(name, ADULT_GAME_SITES) ||
+            ADULT_KEYWORDS.any { k -> name.split('.').any { it.contains(k) } }
 
     private fun matchesSuffix(name: String, set: Set<String>): Boolean =
         set.any { name == it || name.endsWith(".$it") }
@@ -94,6 +101,27 @@ class FilterRules(private val blocked: Set<String>) {
             "bungaku-moe.github.io", "live2dviewerex.com", "pavostudio.com",
         )
         val LIVE2D_KEYWORDS = listOf("live2dviewer", "live2d-viewer", "l2dviewer", "l2d-viewer", "spineviewer", "spine-viewer")
+
+        /**
+         * Wikis, stores and databases for pornographic games. Fandom and Miraheze give every wiki
+         * its own name, so single wikis can be blocked without blocking the whole site.
+         */
+        val ADULT_GAME_SITES = setOf(
+            // Wikis
+            "ntk.fandom.com", "marchen-nocturne.fandom.com", "crush-crush.fandom.com",
+            "kamihime-project.fandom.com", "kamihimeproject.fandom.com", "koihime.fandom.com",
+            "monstergirlencyclopedia.fandom.com", "monster-girl-quest.fandom.com",
+            "mgq.miraheze.org", "monstergirlencyclopedia.miraheze.org",
+            "kamihimeproject.net",
+            // Adult game stores, forums and databases
+            "nutaku.net", "nutaku.com", "f95zone.to", "f95zone.com", "dlsite.com", "johren.net",
+            "dmm.co.jp", "fanza.com", "erogamescape.dyndns.org", "erogamescape.org", "vndb.org",
+            "lewdzone.com", "hentaigamer.org",
+            // Image boards full of explicit game art
+            "donmai.us", "gelbooru.com", "rule34.xxx", "rule34.paheal.net", "e621.net",
+            "sankakucomplex.com", "yande.re", "konachan.com",
+        )
+        val ADULT_KEYWORDS = listOf("hentai", "nsfw", "r18", "eroge", "ecchi", "rule34", "porn", "lewd")
 
         const val GOOGLE_SAFE = "forcesafesearch.google.com"
         const val BING_SAFE = "strict.bing.com"

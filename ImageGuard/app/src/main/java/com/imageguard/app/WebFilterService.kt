@@ -114,7 +114,7 @@ class WebFilterService : VpnService() {
         val store = Store.get(this)
         val response = when (val d = rules.decide(
             q.name, store.blockSteamCommunity, store.blockRedditWeb, store.blockTwitterWeb,
-            store.blockLive2d,
+            store.blockLive2d, store.blockAdultGames,
         )) {
             FilterRules.Decision.Block -> Dns.nxdomain(p.payload, q)
             is FilterRules.Decision.SafeSearch ->

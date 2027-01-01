@@ -147,6 +147,19 @@ class DnsFilterTest {
         }
     }
 
+    @Test fun blocksAdultGameWikisOnlyWhenEnabled() {
+        for (host in listOf("kamihime-project.fandom.com", "mgq.miraheze.org", "www.nutaku.net",
+            "f95zone.to", "www.dlsite.com", "games.dmm.co.jp", "vndb.org", "danbooru.donmai.us",
+            "somegame-hentai.fandom.com", "r18.example.jp", "nsfwgames.net")) {
+            assertEquals(host, FilterRules.Decision.Block, rules.decide(host, blockAdultGames = true))
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockAdultGames = false))
+        }
+        for (host in listOf("fandom.com", "genshin-impact.fandom.com", "minecraft.wiki", "miraheze.org",
+            "terraria.wiki.gg", "dmm.com", "static.wikia.nocookie.net", "essex.ac.uk", "nutakus-pocket-fantasy.fandom.com")) {
+            assertEquals(host, FilterRules.Decision.Forward, rules.decide(host, blockAdultGames = true))
+        }
+    }
+
     @Test fun leavesYouTubeUnrestricted() {
         for (host in listOf("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.com")) {
             assertEquals(host, FilterRules.Decision.ForwardUnfiltered, rules.decide(host))

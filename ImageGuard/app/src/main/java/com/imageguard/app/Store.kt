@@ -94,6 +94,11 @@ class Store private constructor(private val context: Context) {
         get() = prefs.getBoolean("block_live2d", false)
         set(v) = prefs.edit().putBoolean("block_live2d", v).apply()
 
+    /** Block wikis and sites for adult (pornographic) games. */
+    var blockAdultGames: Boolean
+        get() = prefs.getBoolean("block_adult_games", false)
+        set(v) = prefs.edit().putBoolean("block_adult_games", v).apply()
+
     /** Whether the on-screen app blocker needs to run. */
     val appBlocking: Boolean get() = onlyChrome || blockRedditApp || blockTwitterApp || blockLive2d
 
