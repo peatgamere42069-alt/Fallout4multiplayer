@@ -18,6 +18,16 @@ class ScreenPolicyTest {
         assertTrue(ScreenPolicy.tiles(0, 0).isEmpty())
     }
 
+    @Test fun cropBoxesAreShiftedClippedAndFiltered() {
+        val B = ScreenPolicy::Box
+        val boxes = ScreenPolicy.cropBoxes(
+            listOf(B(0, 100, 50, 150), B(100, 300, 700, 900), B(-50, 2250, 500, 2600), B(100, 300, 700, 900)),
+            offsetX = 0, offsetY = 100, width = 1080, height = 2300,
+        )
+        assertEquals(listOf(B(100, 200, 700, 800), B(0, 2150, 500, 2300)), boxes)
+        assertTrue(ScreenPolicy.cropBoxes(listOf(B(0, 0, 100, 100)), 0, 0, 1080, 2400).isEmpty())
+    }
+
     @Test fun coverUsesHysteresis() {
         assertTrue(ScreenPolicy.shouldCover(0.7f, 0.6f, covered = false))
         assertFalse(ScreenPolicy.shouldCover(0.55f, 0.6f, covered = false))

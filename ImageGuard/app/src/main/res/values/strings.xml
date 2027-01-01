@@ -82,7 +82,11 @@
     <string name="adult_games_body">Blocks wikis for pornographic games (such as Kamihime, Monster Girl Quest and Nutaku game wikis), adult game stores and forums (Nutaku, F95zone, DLsite, FANZA), and any site with words like hentai, nsfw or r18 in its address. Wikis for normal games stay open.</string>
     <string name="screen_guard">Check the screen for nudity</string>
     <string name="screen_guard_body">Looks at what is on screen about once a second and covers nudity with a black screen. You can still scroll away or go back underneath it. YouTube and Netflix (the apps, and their websites in Chrome) are never checked. Uses the same sensitivity as above. Screenshots stay on your phone and are never saved. Uses some extra battery.</string>
-    <string name="screen_status_on">Screen checking is on.</string>
+    <string name="screen_status_on">Screen checking is on. Waiting for the first check.</string>
+    <string name="screen_status_not_running">ImageGuard is turned on in Accessibility settings but isn\'t running. Turn it off and on again there, or restart the phone.</string>
+    <string name="screen_status_last">Screen checking is on.\nLast check: %1$s, %2$s. Highest score %3$d%% (covers at %4$d%%). Pictures found: %5$d.</string>
+    <string name="screen_status_secure">Screen checking is on.\nLast check: %1$s, %2$s. This screen blocks screenshots (for example an Incognito tab), so it can\'t be checked.</string>
+    <string name="screen_status_error">Screen checking is on.\nLast check: %1$s, %2$s. The screenshot failed (error %3$d).</string>
     <string name="screen_status_needs_access">Turn on ImageGuard in Accessibility settings to start screen checking. If it is greyed out: Settings, Apps, ImageGuard, the three dots, Allow restricted settings.</string>
     <string name="screen_status_unsupported">Screen checking needs Android 11 or newer.</string>
     <string name="btn_accessibility">Open Accessibility settings</string>

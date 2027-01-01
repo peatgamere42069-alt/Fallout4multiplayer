@@ -359,6 +359,14 @@ class MainActivity : AppCompatActivity() {
                 ScanState.progress.collect { renderScan(it) }
             }
         }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    renderScreenStatus()
+                    kotlinx.coroutines.delay(2_000)
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -419,14 +427,7 @@ class MainActivity : AppCompatActivity() {
         switchScreen.isChecked = store.screenGuard
         updatingUi = false
         val screenEnabled = ScreenGuardService.isEnabled(this)
-        screenStatus.visibility = if (store.screenGuard) View.VISIBLE else View.GONE
-        screenStatus.setText(
-            when {
-                !ScreenGuardService.supported -> R.string.screen_status_unsupported
-                screenEnabled -> R.string.screen_status_on
-                else -> R.string.screen_status_needs_access
-            }
-        )
+        renderScreenStatus()
         btnAccessibility.visibility =
             if (store.screenGuard && ScreenGuardService.supported && !screenEnabled) View.VISIBLE else View.GONE
         btnUsageAccess.visibility = if (AppBlocker.hasUsageAccess(this)) View.GONE else View.VISIBLE
@@ -467,6 +468,33 @@ class MainActivity : AppCompatActivity() {
 
     private fun snapToSlider(threshold: Float): Float =
         (threshold * 100).roundToInt().coerceIn(30, 90).let { it - it % 5 }.toFloat()
+
+    private fun renderScreenStatus() {
+        screenStatus.visibility = if (store.screenGuard) View.VISIBLE else View.GONE
+        if (!store.screenGuard) return
+        val s = ScreenGuardService.lastStatus
+        screenStatus.text = when {
+            !ScreenGuardService.supported -> getString(R.string.screen_status_unsupported)
+            !ScreenGuardService.isEnabled(this) -> getString(R.string.screen_status_needs_access)
+            !ScreenGuardService.running -> getString(R.string.screen_status_not_running)
+            s == null -> getString(R.string.screen_status_on)
+            else -> {
+                val app = s.pkg?.let { AppBlocker.label(this, it) } ?: getString(R.string.unknown)
+                val ago = DateUtils.getRelativeTimeSpanString(
+                    s.at, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS
+                ).toString()
+                when {
+                    s.score != null -> getString(
+                        R.string.screen_status_last, app, ago, (s.score * 100).roundToInt(),
+                        (store.threshold * 100).roundToInt(), s.pictures,
+                    )
+                    s.error == android.accessibilityservice.AccessibilityService
+                        .ERROR_TAKE_SCREENSHOT_SECURE_WINDOW -> getString(R.string.screen_status_secure, app, ago)
+                    else -> getString(R.string.screen_status_error, app, ago, s.error ?: -1)
+                }
+            }
+        }
+    }
 
     private fun openAccessibilitySettings() {
         Toast.makeText(this, R.string.screen_enable_hint, Toast.LENGTH_LONG).show()
