@@ -86,6 +86,16 @@ VNDB), explicit image boards, and any site whose address contains hentai, nsfw, 
 rule34, porn or lewd. Wikis for normal games stay open; a single explicit page on a normal wiki
 can't be blocked, because DNS filtering only sees the site's name.
 
+## Screen checking
+
+**Check the screen for nudity** (Android 11+) runs as an accessibility service. About once a second,
+or when the screen changes, it takes a private screenshot, scores it on the phone with the same
+model as the photo scan (in overlapping square tiles), and covers the screen in black if nudity is
+found. Touches pass through the cover so you can scroll away or go back. YouTube and Netflix (the
+apps, and their websites in Chrome) are never checked. Screenshots are never saved or sent.
+Limits: an image can show for up to about a second before it is covered, small pictures may be
+missed, and apps that block screenshots (banking apps, some video apps) can't be checked.
+
 ## Lock
 
 **Lock now** (top of the main screen) makes protection hard to switch off:

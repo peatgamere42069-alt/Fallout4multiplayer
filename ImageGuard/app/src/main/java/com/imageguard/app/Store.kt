@@ -99,6 +99,11 @@ class Store private constructor(private val context: Context) {
         get() = prefs.getBoolean("block_adult_games", false)
         set(v) = prefs.edit().putBoolean("block_adult_games", v).apply()
 
+    /** Check what is on screen and cover nudity. */
+    var screenGuard: Boolean
+        get() = prefs.getBoolean("screen_guard", false)
+        set(v) = prefs.edit().putBoolean("screen_guard", v).apply()
+
     /** Whether the on-screen app blocker needs to run. */
     val appBlocking: Boolean get() = onlyChrome || blockRedditApp || blockTwitterApp || blockLive2d
 

@@ -111,6 +111,13 @@ class GuardService : Service() {
                         Lock.clearTamper(ctx, R.string.tamper_vpn)
                     }
                     if (!Lock.isAdminActive(ctx)) Lock.notifyTampered(ctx, R.string.tamper_admin)
+                    if (store.screenGuard && ScreenGuardService.supported &&
+                        !ScreenGuardService.isEnabled(ctx)
+                    ) {
+                        Lock.notifyTampered(ctx, R.string.tamper_screen)
+                    } else {
+                        Lock.clearTamper(ctx, R.string.tamper_screen)
+                    }
                     if (store.appBlocking && !AppBlocker.hasPermissions(ctx)) {
                         Lock.notifyTampered(ctx, R.string.tamper_browser_permission)
                     } else {

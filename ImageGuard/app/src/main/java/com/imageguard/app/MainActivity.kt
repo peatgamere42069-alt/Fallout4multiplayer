@@ -57,6 +57,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchTwitterWeb: MaterialSwitch
     private lateinit var switchLive2d: MaterialSwitch
     private lateinit var switchAdultGames: MaterialSwitch
+    private lateinit var switchScreen: MaterialSwitch
+    private lateinit var screenStatus: TextView
+    private lateinit var btnAccessibility: Button
     private lateinit var btnUsageAccess: Button
     private lateinit var btnOverlay: Button
     private lateinit var browserList: TextView
@@ -100,6 +103,26 @@ class MainActivity : AppCompatActivity() {
         btnNotifications = findViewById(R.id.btnNotifications)
         btnBattery = findViewById(R.id.btnBattery)
         switchAuto = findViewById(R.id.switchAuto)
+        switchScreen = findViewById(R.id.switchScreen)
+        screenStatus = findViewById(R.id.screenStatus)
+        btnAccessibility = findViewById(R.id.btnAccessibility)
+        switchScreen.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            if (!checked && store.locked) {
+                lockedToast()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            if (checked && !ScreenGuardService.supported) {
+                Toast.makeText(this, R.string.screen_status_unsupported, Toast.LENGTH_LONG).show()
+                refresh()
+                return@setOnCheckedChangeListener
+            }
+            store.screenGuard = checked
+            if (checked && !ScreenGuardService.isEnabled(this)) openAccessibilitySettings()
+            refresh()
+        }
+        btnAccessibility.setOnClickListener { openAccessibilitySettings() }
         thresholdLabel = findViewById(R.id.thresholdLabel)
         slider = findViewById(R.id.sliderThreshold)
         scanText = findViewById(R.id.scanText)
@@ -357,6 +380,8 @@ class MainActivity : AppCompatActivity() {
                     startActivity(AppBlocker.usageAccessIntent(this))
                 store.appBlocking && !AppBlocker.canShowOverApps(this) ->
                     startActivity(AppBlocker.overlayIntent(this))
+                store.screenGuard && ScreenGuardService.supported && !ScreenGuardService.isEnabled(this) ->
+                    openAccessibilitySettings()
             }
         }
     }
@@ -391,7 +416,19 @@ class MainActivity : AppCompatActivity() {
         switchTwitterWeb.isChecked = store.blockTwitterWeb
         switchLive2d.isChecked = store.blockLive2d
         switchAdultGames.isChecked = store.blockAdultGames
+        switchScreen.isChecked = store.screenGuard
         updatingUi = false
+        val screenEnabled = ScreenGuardService.isEnabled(this)
+        screenStatus.visibility = if (store.screenGuard) View.VISIBLE else View.GONE
+        screenStatus.setText(
+            when {
+                !ScreenGuardService.supported -> R.string.screen_status_unsupported
+                screenEnabled -> R.string.screen_status_on
+                else -> R.string.screen_status_needs_access
+            }
+        )
+        btnAccessibility.visibility =
+            if (store.screenGuard && ScreenGuardService.supported && !screenEnabled) View.VISIBLE else View.GONE
         btnUsageAccess.visibility = if (AppBlocker.hasUsageAccess(this)) View.GONE else View.VISIBLE
         btnOverlay.visibility = if (AppBlocker.canShowOverApps(this)) View.GONE else View.VISIBLE
         AppBlocker.forgetBrowsers()
@@ -430,6 +467,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun snapToSlider(threshold: Float): Float =
         (threshold * 100).roundToInt().coerceIn(30, 90).let { it - it % 5 }.toFloat()
+
+    private fun openAccessibilitySettings() {
+        Toast.makeText(this, R.string.screen_enable_hint, Toast.LENGTH_LONG).show()
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (e: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
 
     private fun lockedToast() =
         Toast.makeText(this, R.string.locked_toast, Toast.LENGTH_LONG).show()

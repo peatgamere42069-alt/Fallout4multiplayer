@@ -80,6 +80,17 @@
     <string name="live2d_body">Blocks Live2D and Spine model viewer websites (such as l2d.su and the Azur Lane, NIKKE and Blue Archive viewers) in every browser and app, plus the Live2DViewerEX app when opened. Blocking the app needs Usage access and Display over other apps.</string>
     <string name="adult_games">Block adult game wikis</string>
     <string name="adult_games_body">Blocks wikis for pornographic games (such as Kamihime, Monster Girl Quest and Nutaku game wikis), adult game stores and forums (Nutaku, F95zone, DLsite, FANZA), and any site with words like hentai, nsfw or r18 in its address. Wikis for normal games stay open.</string>
+    <string name="screen_guard">Check the screen for nudity</string>
+    <string name="screen_guard_body">Looks at what is on screen about once a second and covers nudity with a black screen. You can still scroll away or go back underneath it. YouTube and Netflix (the apps, and their websites in Chrome) are never checked. Uses the same sensitivity as above. Screenshots stay on your phone and are never saved. Uses some extra battery.</string>
+    <string name="screen_status_on">Screen checking is on.</string>
+    <string name="screen_status_needs_access">Turn on ImageGuard in Accessibility settings to start screen checking. If it is greyed out: Settings, Apps, ImageGuard, the three dots, Allow restricted settings.</string>
+    <string name="screen_status_unsupported">Screen checking needs Android 11 or newer.</string>
+    <string name="btn_accessibility">Open Accessibility settings</string>
+    <string name="screen_enable_hint">Find ImageGuard under Installed apps and turn it on.</string>
+    <string name="screen_service_label">ImageGuard screen check</string>
+    <string name="screen_service_description">Checks what is on screen for nudity and covers it. Everything stays on your phone.</string>
+    <string name="screen_cover_text">Hidden by ImageGuard\n\nScroll away or go back.</string>
+    <string name="tamper_screen">ImageGuard can\'t check the screen: its accessibility service was turned off. Tap to fix.</string>
     <string name="blocked_message_reddit">%1$s is blocked by ImageGuard.</string>
     <string name="btn_usage_access">Allow usage access</string>
     <string name="btn_overlay">Allow display over other apps</string>
